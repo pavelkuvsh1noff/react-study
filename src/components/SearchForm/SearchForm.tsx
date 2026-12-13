@@ -15,7 +15,6 @@ export function SearchForm({ unit, onUnitChange, onSearch }: SearchFormProps) {
 
   const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log('1. Форма отправлена, введено:', cityInput); // <-- проверка отправки
     const trimmed = cityInput.trim();
     if (!trimmed) return;
     onSearch(trimmed);

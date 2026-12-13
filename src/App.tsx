@@ -12,9 +12,17 @@ import './App.css';
 import { SearchForm, type UnitSystem } from './components/SearchForm/SearchForm';
 import { SearchResults } from './components/SearchResults/SearchResults';
 import type { WeatherData } from './types/weather';
+import { ErrorBoundary } from './components/ErrorBoundary/ErrorBoundary';
 
 const GEO_API_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const WEATHER_API_URL = 'https://api.open-meteo.com/v1/forecast';
+
+function CrashTest({ shouldCrash }: { shouldCrash: boolean }) {
+  if (shouldCrash) {
+    throw new Error('Тестовая ошибка рендера для проверки ErrorBoundary!');
+  }
+  return null;
+}
 
 export function App() {
   const [unit, setUnit] = useState<UnitSystem>('metric');
@@ -22,6 +30,7 @@ export function App() {
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [shouldCrash, setShouldCrash] = useState(false);
 
   useEffect(() => {
     if (!city) return;
@@ -39,7 +48,6 @@ export function App() {
           language: 'ru',
           format: 'json',
         });
-
         const geoRes = await fetch(`${GEO_API_URL}?${geoParams}`, {
           signal: controller.signal,
         });
@@ -50,7 +58,6 @@ export function App() {
         }
 
         const { latitude, longitude, name } = geoData.results[0];
-
         const weatherParams = new URLSearchParams({
           latitude: String(latitude),
           longitude: String(longitude),
@@ -85,6 +92,13 @@ export function App() {
     return () => controller.abort();
   }, [city, unit]);
 
+  const handleResetBoundary = () => {
+    setShouldCrash(false);
+    setWeather(null);
+    setCity('');
+    setError(null);
+  };
+
   return (
     <main>
       {/* <h1>Weather Dashboard — start here</h1>
@@ -93,8 +107,15 @@ export function App() {
         assistant as a coach (see <code>CLAUDE.md</code>). Log every decision in{' '}
         <code>CHANGELOG.md</code>.
       </p> */}
-      <SearchForm unit={unit} onUnitChange={setUnit} onSearch={setCity} />
-      <SearchResults weather={weather} unit={unit} isLoading={isLoading} error={error} />
+      <button type="button" onClick={() => setShouldCrash(true)}>
+        Симулировать ошибку рендера
+      </button>
+
+      <ErrorBoundary onReset={handleResetBoundary}>
+        <CrashTest shouldCrash={shouldCrash} />
+        <SearchForm unit={unit} onUnitChange={setUnit} onSearch={setCity} />
+        <SearchResults weather={weather} unit={unit} isLoading={isLoading} error={error} />
+      </ErrorBoundary>
     </main>
   );
 }
