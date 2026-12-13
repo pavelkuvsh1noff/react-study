@@ -7,11 +7,14 @@
  * you go, and record each decision in CHANGELOG.md.
  */
 
-import { SearchForm } from './components/SearchForm/SearchForm';
-import { SearchResults } from './components/SearchResults/searchResults';
+import { useState } from 'react';
 import './App.css';
+import { SearchForm, type UnitSystem } from './components/SearchForm/SearchForm';
+import { SearchResults } from './components/SearchResults/SearchResults';
 
 export function App() {
+  const [unit, setUnit] = useState<UnitSystem>('metric');
+
   return (
     <main>
       {/* <h1>Weather Dashboard — start here</h1>
@@ -20,7 +23,7 @@ export function App() {
         assistant as a coach (see <code>CLAUDE.md</code>). Log every decision in{' '}
         <code>CHANGELOG.md</code>.
       </p> */}
-      <SearchForm />
+      <SearchForm unit={unit} onUnitChange={setUnit} />
       <SearchResults />
     </main>
   );

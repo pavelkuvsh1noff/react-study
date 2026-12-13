@@ -77,8 +77,8 @@
   opacity: 1;
 }
 
-.search__form_button-disabled,
-.search__units_button-disabled {
+.search__form_button.disabled,
+.search__units_button.disabled {
   pointer-events: none;
   background-color: #6fadd6;
   opacity: 0.8;
