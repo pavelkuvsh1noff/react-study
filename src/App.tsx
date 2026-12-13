@@ -7,13 +7,83 @@
  * you go, and record each decision in CHANGELOG.md.
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './App.css';
 import { SearchForm, type UnitSystem } from './components/SearchForm/SearchForm';
 import { SearchResults } from './components/SearchResults/SearchResults';
+import type { WeatherData } from './types/weather';
+
+const GEO_API_URL = 'https://geocoding-api.open-meteo.com/v1/search';
+const WEATHER_API_URL = 'https://api.open-meteo.com/v1/forecast';
 
 export function App() {
   const [unit, setUnit] = useState<UnitSystem>('metric');
+  const [city, setCity] = useState('');
+  const [weather, setWeather] = useState<WeatherData | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!city) return;
+
+    const controller = new AbortController();
+
+    async function loadWeather() {
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const geoParams = new URLSearchParams({
+          name: city,
+          count: '1',
+          language: 'ru',
+          format: 'json',
+        });
+
+        const geoRes = await fetch(`${GEO_API_URL}?${geoParams}`, {
+          signal: controller.signal,
+        });
+        const geoData = await geoRes.json();
+
+        if (!geoData.results || geoData.results.length === 0) {
+          throw new Error('Город не найден');
+        }
+
+        const { latitude, longitude, name } = geoData.results[0];
+
+        const weatherParams = new URLSearchParams({
+          latitude: String(latitude),
+          longitude: String(longitude),
+          current: 'temperature_2m,wind_speed_10m',
+          ...(unit === 'imperial'
+            ? {
+                temperature_unit: 'fahrenheit',
+                wind_speed_unit: 'mph',
+                precipitation_unit: 'inch',
+              }
+            : {
+                wind_speed_unit: 'ms',
+              }),
+        });
+
+        const weatherRes = await fetch(`${WEATHER_API_URL}?${weatherParams}`, {
+          signal: controller.signal,
+        });
+        const weatherData = await weatherRes.json();
+
+        setWeather({ cityName: name, ...weatherData });
+      } catch (err) {
+        if ((err as Error).name !== 'AbortError') {
+          setError((err as Error).message || 'Произошла ошибка');
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    loadWeather();
+    return () => controller.abort();
+  }, [city, unit]);
 
   return (
     <main>
@@ -23,8 +93,8 @@ export function App() {
         assistant as a coach (see <code>CLAUDE.md</code>). Log every decision in{' '}
         <code>CHANGELOG.md</code>.
       </p> */}
-      <SearchForm unit={unit} onUnitChange={setUnit} />
-      <SearchResults />
+      <SearchForm unit={unit} onUnitChange={setUnit} onSearch={setCity} />
+      <SearchResults weather={weather} unit={unit} isLoading={isLoading} error={error} />
     </main>
   );
 }

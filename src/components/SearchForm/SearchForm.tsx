@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type SubmitEvent } from 'react';
 
 import './SearchForm.css';
 
@@ -7,14 +7,23 @@ export type UnitSystem = 'metric' | 'imperial';
 interface SearchFormProps {
   unit: UnitSystem;
   onUnitChange: (unit: UnitSystem) => void;
+  onSearch: (city: string) => void;
 }
 
-export function SearchForm({ unit, onUnitChange }: SearchFormProps) {
+export function SearchForm({ unit, onUnitChange, onSearch }: SearchFormProps) {
   const [cityInput, setCityInput] = useState('');
+
+  const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    console.log('1. Форма отправлена, введено:', cityInput); // <-- проверка отправки
+    const trimmed = cityInput.trim();
+    if (!trimmed) return;
+    onSearch(trimmed);
+  };
 
   return (
     <section className="search">
-      <form className="search__form">
+      <form className="search__form" onSubmit={handleSubmit}>
         <input
           className="search__form_input"
           id="search_city"
@@ -25,7 +34,9 @@ export function SearchForm({ unit, onUnitChange }: SearchFormProps) {
           placeholder="Type city..."
           required
         />
-        <button className="search__form_button">search</button>
+        <button className="search__form_button" type="submit">
+          search
+        </button>
       </form>
       <div className="search__units">
         <button
