@@ -19,3 +19,31 @@ main {
   gap: 0.5em;
   height: 100vh;
 }
+
+.error__button {
+}
+
+.error__button {
+  display: flex;
+  width: 150px;
+  height: 40px;
+  border-radius: 20px;
+  align-items: center;
+  justify-content: center;
+  background-color: #3277b2;
+  color: #ffffff;
+  opacity: 1;
+  transition: all 0.3s ease-out;
+  cursor: pointer;
+}
+
+.error__button:hover {
+  background-color: #19588e;
+  opacity: 1;
+}
+
+.error__button.disabled {
+  pointer-events: none;
+  background-color: #6fadd6;
+  opacity: 0.8;
+}

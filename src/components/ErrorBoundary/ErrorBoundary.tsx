@@ -36,11 +36,11 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   render() {
     if (this.state.hasError) {
       return (
-        <section className="error-boundary" role="alert">
+        <section className="error-boundary">
           <h2 className="error-boundary__title">Что-то пошло не так</h2>
           <p className="error-boundary__message">{this.state.errorMessage}</p>
           <button className="error-boundary__button" type="button" onClick={this.handleReset}>
-            Сбросить и восстановить
+            clear error
           </button>
         </section>
       );
