@@ -21,9 +21,6 @@ main {
 }
 
 .error__button {
-}
-
-.error__button {
   display: flex;
   width: 150px;
   height: 40px;

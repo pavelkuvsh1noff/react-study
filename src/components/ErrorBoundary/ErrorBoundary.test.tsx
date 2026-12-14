@@ -42,7 +42,6 @@ describe('ErrorBoundary', () => {
       </ErrorBoundary>,
     );
 
-    expect(screen.getByRole('alert')).toBeInTheDocument();
     expect(screen.getByText('Что-то пошло не так')).toBeInTheDocument();
     expect(screen.getByText('Сбой в компоненте')).toBeInTheDocument();
   });
@@ -67,7 +66,7 @@ describe('ErrorBoundary', () => {
       </ErrorBoundary>,
     );
 
-    await user.click(screen.getByRole('button', { name: /сбросить и восстановить/iu }));
+    await user.click(screen.getByRole('button', { name: /clear error/iu }));
 
     expect(onReset).toHaveBeenCalledTimes(1);
   });

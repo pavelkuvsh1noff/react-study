@@ -9,9 +9,9 @@
 
 import { useEffect, useState } from 'react';
 import './App.css';
-import { SearchForm, type UnitSystem } from './components/SearchForm/SearchForm';
+import { SearchForm } from './components/SearchForm/SearchForm';
 import { SearchResults } from './components/SearchResults/SearchResults';
-import type { WeatherData } from './types/weather';
+import type { Units, SearchWeatherResult } from './types/weather';
 import { ErrorBoundary } from './components/ErrorBoundary/ErrorBoundary';
 
 const GEO_API_URL = 'https://geocoding-api.open-meteo.com/v1/search';
@@ -25,9 +25,9 @@ function CrashTest({ shouldCrash }: { shouldCrash: boolean }) {
 }
 
 export function App() {
-  const [unit, setUnit] = useState<UnitSystem>('metric');
+  const [unit, setUnit] = useState<Units>('metric');
   const [city, setCity] = useState('');
-  const [weather, setWeather] = useState<WeatherData | null>(null);
+  const [result, setResult] = useState<SearchWeatherResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [shouldCrash, setShouldCrash] = useState(false);
@@ -61,16 +61,8 @@ export function App() {
         const weatherParams = new URLSearchParams({
           latitude: String(latitude),
           longitude: String(longitude),
-          current: 'temperature_2m,wind_speed_10m',
-          ...(unit === 'imperial'
-            ? {
-                temperature_unit: 'fahrenheit',
-                wind_speed_unit: 'mph',
-                precipitation_unit: 'inch',
-              }
-            : {
-                wind_speed_unit: 'ms',
-              }),
+          current: 'temperature_2m,weather_code',
+          ...(unit === 'imperial' ? { temperature_unit: 'fahrenheit' } : {}),
         });
 
         const weatherRes = await fetch(`${WEATHER_API_URL}?${weatherParams}`, {
@@ -78,7 +70,17 @@ export function App() {
         });
         const weatherData = await weatherRes.json();
 
-        setWeather({ cityName: name, ...weatherData });
+        setResult({
+          name,
+          latitude,
+          longitude,
+          units: unit,
+          weather: {
+            temp: weatherData.current.temperature_2m,
+            code: weatherData.current.weather_code,
+            fetchedAt: Date.now(),
+          },
+        });
       } catch (err) {
         if ((err as Error).name !== 'AbortError') {
           setError((err as Error).message || 'Произошла ошибка');
@@ -94,7 +96,7 @@ export function App() {
 
   const handleResetBoundary = () => {
     setShouldCrash(false);
-    setWeather(null);
+    setResult(null);
     setCity('');
     setError(null);
   };
@@ -108,7 +110,7 @@ export function App() {
       <ErrorBoundary onReset={handleResetBoundary}>
         <CrashTest shouldCrash={shouldCrash} />
         <SearchForm unit={unit} onUnitChange={setUnit} onSearch={setCity} />
-        <SearchResults weather={weather} unit={unit} isLoading={isLoading} error={error} />
+        <SearchResults result={result} isLoading={isLoading} error={error} />
       </ErrorBoundary>
     </main>
   );

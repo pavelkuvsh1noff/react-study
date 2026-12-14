@@ -36,7 +36,7 @@ describe('SearchForm', () => {
 
     render(<SearchForm unit="metric" onUnitChange={onUnitChange} onSearch={vi.fn()} />);
 
-    await user.click(screen.getByRole('button', { name: '°F, mph' }));
+    await user.click(screen.getByRole('button', { name: '°F' }));
     expect(onUnitChange).toHaveBeenCalledWith('imperial');
   });
 });

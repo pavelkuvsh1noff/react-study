@@ -1,12 +1,11 @@
 import { useState, type SubmitEvent } from 'react';
 
 import './SearchForm.css';
-
-export type UnitSystem = 'metric' | 'imperial';
+import type { Units } from '../../types/weather';
 
 interface SearchFormProps {
-  unit: UnitSystem;
-  onUnitChange: (unit: UnitSystem) => void;
+  unit: Units;
+  onUnitChange: (unit: Units) => void;
   onSearch: (city: string) => void;
 }
 
@@ -43,14 +42,14 @@ export function SearchForm({ unit, onUnitChange, onSearch }: SearchFormProps) {
           type="button"
           onClick={() => onUnitChange('metric')}
         >
-          °C, м/с
+          °C
         </button>
         <button
           className={`search__units_button search__units_button-metric ${unit === 'imperial' ? 'disabled' : ''}`}
           type="button"
           onClick={() => onUnitChange('imperial')}
         >
-          °F, mph
+          °F
         </button>
       </div>
     </section>

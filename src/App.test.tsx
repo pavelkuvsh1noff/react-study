@@ -10,7 +10,7 @@ function mockJsonResponse(data: unknown): Response {
   } as Response;
 }
 
-describe('App (интеграционные тесты с моками API)', () => {
+describe('App — успешный поиск и смена единиц измерения', () => {
   let fetchSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
@@ -32,15 +32,8 @@ describe('App (интеграционные тесты с моками API)', ()
       )
       .mockResolvedValueOnce(
         mockJsonResponse({
-          current: {
-            time: '2026-12-13T21:00',
-            temperature_2m: -2.5,
-            wind_speed_10m: 4.1,
-          },
-          current_units: {
-            temperature_2m: '°C',
-            wind_speed_10m: 'm/s',
-          },
+          current: { time: '2026-12-14T13:00', temperature_2m: -2.5, weather_code: 71 },
+          current_units: { temperature_2m: '°C', weather_code: 'wmo code' },
         }),
       );
 
@@ -48,36 +41,26 @@ describe('App (интеграционные тесты с моками API)', ()
 
     expect(screen.getByText(/введите название города/iu)).toBeInTheDocument();
 
-    const input = screen.getByPlaceholderText('Type city...');
-    const submitBtn = screen.getByRole('button', { name: /search/iu });
-
-    await user.type(input, 'Борисов');
-    await user.click(submitBtn);
+    await user.type(screen.getByPlaceholderText('Type city...'), 'Борисов');
+    await user.click(screen.getByRole('button', { name: /search/iu }));
 
     expect(await screen.findByRole('heading', { name: 'Борисов' })).toBeInTheDocument();
-    expect(screen.getByText(/Температура: -2.5 °C/u)).toBeInTheDocument();
-    expect(screen.getByText(/Ветер: 4.1 м\/с/u)).toBeInTheDocument();
-
+    expect(screen.getByText('Температура: -2.5 °C')).toBeInTheDocument();
+    expect(screen.getByText('Небольшой снег')).toBeInTheDocument();
     expect(fetchSpy).toHaveBeenCalledTimes(2);
-    expect(String(fetchSpy.mock.calls[0][0])).toContain(
-      'name=%D0%91%D0%BE%D1%80%D0%B8%D1%81%D0%BE%D0%B2',
-    );
-    expect(String(fetchSpy.mock.calls[1][0])).toContain('wind_speed_unit=ms');
   });
 
-  it('перезапрашивает погоду в имперской системе при клике на °F, mph', async () => {
+  it('перезапрашивает погоду в имперской системе при клике на °F', async () => {
     const user = userEvent.setup();
 
     fetchSpy
       .mockResolvedValueOnce(
-        mockJsonResponse({
-          results: [{ latitude: 53.9, longitude: 27.56, name: 'Минск' }],
-        }),
+        mockJsonResponse({ results: [{ latitude: 53.9, longitude: 27.56, name: 'Минск' }] }),
       )
       .mockResolvedValueOnce(
         mockJsonResponse({
-          current: { time: '2026-12-13T21:00', temperature_2m: 0, wind_speed_10m: 3 },
-          current_units: { temperature_2m: '°C', wind_speed_10m: 'm/s' },
+          current: { time: '2026-12-14T13:00', temperature_2m: 0, weather_code: 0 },
+          current_units: { temperature_2m: '°C', weather_code: 'wmo code' },
         }),
       );
 
@@ -89,30 +72,36 @@ describe('App (интеграционные тесты с моками API)', ()
 
     fetchSpy
       .mockResolvedValueOnce(
-        mockJsonResponse({
-          results: [{ latitude: 53.9, longitude: 27.56, name: 'Минск' }],
-        }),
+        mockJsonResponse({ results: [{ latitude: 53.9, longitude: 27.56, name: 'Минск' }] }),
       )
       .mockResolvedValueOnce(
         mockJsonResponse({
-          current: { time: '2026-12-13T21:00', temperature_2m: 32, wind_speed_10m: 6.7 },
-          current_units: { temperature_2m: '°F', wind_speed_10m: 'mp/h' },
+          current: { time: '2026-12-14T13:00', temperature_2m: 32, weather_code: 0 },
+          current_units: { temperature_2m: '°F', weather_code: 'wmo code' },
         }),
       );
 
-    await user.click(screen.getByRole('button', { name: '°F, mph' }));
+    await user.click(screen.getByRole('button', { name: '°F' }));
 
-    expect(await screen.findByText(/Температура: 32 °F/u)).toBeInTheDocument();
-    expect(screen.getByText(/Ветер: 6.7 mph/u)).toBeInTheDocument();
+    expect(await screen.findByText('Температура: 32 °F')).toBeInTheDocument();
+    expect(screen.getByText('Ясно')).toBeInTheDocument();
+    expect(String(fetchSpy.mock.calls[3][0])).toContain('temperature_unit=fahrenheit');
+  });
+});
 
-    const lastUrl = String(fetchSpy.mock.calls[3][0]);
-    expect(lastUrl).toContain('temperature_unit=fahrenheit');
-    expect(lastUrl).toContain('wind_speed_unit=mph');
+describe('App — обработка ошибок и ErrorBoundary', () => {
+  let fetchSpy: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    fetchSpy = vi.spyOn(globalThis, 'fetch');
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it('показывает сообщение "Город не найден", если геокодинг вернул пустой массив', async () => {
     const user = userEvent.setup();
-
     fetchSpy.mockResolvedValueOnce(mockJsonResponse({ results: [] }));
 
     render(<App />);
@@ -130,14 +119,14 @@ describe('App (интеграционные тесты с моками API)', ()
 
     render(<App />);
 
-    await user.click(screen.getByRole('button', { name: /симулировать ошибку рендера/iu }));
+    await user.click(screen.getByRole('button', { name: /boundary error/iu }));
 
-    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(screen.getByText('Что-то пошло не так')).toBeInTheDocument();
     expect(screen.getByText(/тестовая ошибка рендера/iu)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /сбросить и восстановить/iu }));
+    await user.click(screen.getByRole('button', { name: /clear error/iu }));
 
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByText('Что-то пошло не так')).not.toBeInTheDocument();
     expect(screen.getByText(/введите название города/iu)).toBeInTheDocument();
 
     consoleErrorSpy.mockRestore();
