@@ -1,15 +1,16 @@
 import type { SearchWeatherResult } from '../../types/weather';
 import { getWeatherDescription } from '../../utils/weatherCode';
-
 import './SearchResults.css';
 
 interface SearchResultsProps {
   result: SearchWeatherResult | null;
   isLoading: boolean;
   error: string | null;
+  isSaved: boolean;
+  onSave: () => void;
 }
 
-export function SearchResults({ result, isLoading, error }: SearchResultsProps) {
+export function SearchResults({ result, isLoading, error, isSaved, onSave }: SearchResultsProps) {
   if (isLoading) {
     return (
       <section className="results">
@@ -44,7 +45,10 @@ export function SearchResults({ result, isLoading, error }: SearchResultsProps) 
         <p className="results__text">
           Температура: {result.weather.temp} {unitSymbol}
         </p>
-        <p className="results__text">{weatherDescription}</p>
+        <p className="results__text">Погода: {weatherDescription}</p>
+        <button className="results__save-button" type="button" onClick={onSave}>
+          {isSaved ? 'Обновить в сохранённых' : 'Сохранить'}
+        </button>
       </div>
     </section>
   );
