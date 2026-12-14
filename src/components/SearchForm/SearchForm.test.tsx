@@ -11,8 +11,8 @@ describe('SearchForm', () => {
 
     render(<SearchForm unit="metric" onUnitChange={onUnitChange} onSearch={onSearch} />);
 
-    await user.type(screen.getByPlaceholderText('Type city...'), '  Гродно  ');
-    await user.click(screen.getByRole('button', { name: /search/iu }));
+    await user.type(screen.getByPlaceholderText('Введи город...'), '  Гродно  ');
+    await user.click(screen.getByRole('button', { name: /поиск/iu }));
 
     expect(onSearch).toHaveBeenCalledTimes(1);
     expect(onSearch).toHaveBeenCalledWith('Гродно');
@@ -24,8 +24,8 @@ describe('SearchForm', () => {
 
     render(<SearchForm unit="metric" onUnitChange={vi.fn()} onSearch={onSearch} />);
 
-    await user.type(screen.getByPlaceholderText('Type city...'), '   ');
-    await user.click(screen.getByRole('button', { name: /search/iu }));
+    await user.type(screen.getByPlaceholderText('Введи город...'), '   ');
+    await user.click(screen.getByRole('button', { name: /поиск/iu }));
 
     expect(onSearch).not.toHaveBeenCalled();
   });

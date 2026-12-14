@@ -41,8 +41,8 @@ describe('App — успешный поиск и смена единиц изм�
 
     expect(screen.getByText(/введите название города/iu)).toBeInTheDocument();
 
-    await user.type(screen.getByPlaceholderText('Type city...'), 'Борисов');
-    await user.click(screen.getByRole('button', { name: /search/iu }));
+    await user.type(screen.getByPlaceholderText('Введи город...'), 'Борисов');
+    await user.click(screen.getByRole('button', { name: /поиск/iu }));
 
     expect(await screen.findByRole('heading', { name: 'Борисов' })).toBeInTheDocument();
     expect(screen.getByText('Температура: -2.5 °C')).toBeInTheDocument();
@@ -66,8 +66,8 @@ describe('App — успешный поиск и смена единиц изм�
 
     render(<App />);
 
-    await user.type(screen.getByPlaceholderText('Type city...'), 'Минск');
-    await user.click(screen.getByRole('button', { name: /search/iu }));
+    await user.type(screen.getByPlaceholderText('Введи город...'), 'Минск');
+    await user.click(screen.getByRole('button', { name: /поиск/iu }));
     await screen.findByRole('heading', { name: 'Минск' });
 
     fetchSpy
@@ -106,8 +106,8 @@ describe('App — обработка ошибок и ErrorBoundary', () => {
 
     render(<App />);
 
-    await user.type(screen.getByPlaceholderText('Type city...'), 'НесуществующийГород');
-    await user.click(screen.getByRole('button', { name: /search/iu }));
+    await user.type(screen.getByPlaceholderText('Введи город...'), 'НесуществующийГород');
+    await user.click(screen.getByRole('button', { name: /поиск/iu }));
 
     expect(await screen.findByText('Город не найден')).toBeInTheDocument();
     expect(fetchSpy).toHaveBeenCalledTimes(1);
@@ -160,8 +160,8 @@ describe('App — работа со списком сохранённых гор
 
     render(<App />);
 
-    await user.type(screen.getByPlaceholderText('Type city...'), 'Борисов');
-    await user.click(screen.getByRole('button', { name: /search/iu }));
+    await user.type(screen.getByPlaceholderText('Введи город...'), 'Борисов');
+    await user.click(screen.getByRole('button', { name: /поиск/iu }));
     await screen.findByRole('heading', { name: 'Борисов' });
 
     await user.click(screen.getByRole('button', { name: /сохранить/iu }));

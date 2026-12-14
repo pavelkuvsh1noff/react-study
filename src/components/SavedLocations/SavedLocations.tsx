@@ -42,10 +42,15 @@ export function SavedLocations({ items, onRefresh, onRemove }: SavedLocationsPro
               )}
 
               <div className="saved__actions">
-                <button type="button" disabled={isLoading} onClick={() => onRefresh(item)}>
+                <button
+                  className="actions__button"
+                  type="button"
+                  disabled={isLoading}
+                  onClick={() => onRefresh(item)}
+                >
                   {isLoading ? 'Обновление...' : 'Обновить'}
                 </button>
-                <button type="button" onClick={() => onRemove(item.id)}>
+                <button className="actions__button" type="button" onClick={() => onRemove(item.id)}>
                   Удалить
                 </button>
               </div>

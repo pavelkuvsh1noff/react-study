@@ -71,6 +71,6 @@ describe('SearchResults', () => {
       />,
     );
 
-    expect(screen.getByRole('button', { name: /обновить в сохранённых/iu })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /обновить/iu })).toBeInTheDocument();
   });
 });

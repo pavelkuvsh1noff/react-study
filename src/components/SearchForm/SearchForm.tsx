@@ -29,11 +29,11 @@ export function SearchForm({ unit, onUnitChange, onSearch }: SearchFormProps) {
           name="search_city"
           value={cityInput}
           onChange={(e) => setCityInput(e.target.value)}
-          placeholder="Type city..."
+          placeholder="Введи город..."
           required
         />
         <button className="search__form_button" type="submit">
-          search
+          поиск
         </button>
       </form>
       <div className="search__units">

@@ -1,7 +1,7 @@
 .results {
   max-width: 450px;
   width: 100%;
-  height: 125px;
+  height: 160px;
   padding: 20px 20px;
   background-color: #ffffff;
   border-radius: 6px;
@@ -13,7 +13,7 @@
   align-items: flex-start;
   justify-content: center;
   gap: 3px;
-  height: 75px;
+  height: 125px;
 }
 
 .results__text {
@@ -22,4 +22,29 @@
 
 .results__heading {
   font-size: 20px;
+}
+
+.results__save-button {
+  display: flex;
+  width: 150px;
+  height: 40px;
+  border-radius: 20px;
+  align-items: center;
+  justify-content: center;
+  background-color: #3277b2;
+  color: #ffffff;
+  opacity: 1;
+  transition: all 0.3s ease-out;
+  cursor: pointer;
+}
+
+.results__save-button:hover {
+  background-color: #19588e;
+  opacity: 1;
+}
+
+.results__save-button.disabled {
+  pointer-events: none;
+  background-color: #6fadd6;
+  opacity: 0.8;
 }
