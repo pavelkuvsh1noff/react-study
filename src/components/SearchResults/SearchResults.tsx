@@ -13,7 +13,7 @@ export function SearchResults({ weather, unit, isLoading, error }: SearchResults
   if (isLoading) {
     return (
       <section className="results">
-        <p className="results__status">Загрузка данных о погоде...</p>
+        <p className="results__text">Загрузка данных о погоде...</p>
       </section>
     );
   }
@@ -21,7 +21,7 @@ export function SearchResults({ weather, unit, isLoading, error }: SearchResults
   if (error) {
     return (
       <section className="results">
-        <p className="results__error">{error}</p>
+        <p className="results__text">{error}</p>
       </section>
     );
   }
@@ -29,7 +29,7 @@ export function SearchResults({ weather, unit, isLoading, error }: SearchResults
   if (!weather) {
     return (
       <section className="results">
-        <p className="results__empty">Введите название города, чтобы узнать погоду</p>
+        <p className="results__text">Введите название города, чтобы узнать погоду</p>
       </section>
     );
   }
@@ -38,12 +38,12 @@ export function SearchResults({ weather, unit, isLoading, error }: SearchResults
 
   return (
     <section className="results">
-      <h2 className="results__city">{weather.cityName}</h2>
       <div className="results__card">
-        <p className="results__temp">
+        <h2 className="results__heading">{weather.cityName}</h2>
+        <p className="results__text">
           Температура: {weather.current.temperature_2m} {weather.current_units.temperature_2m}
         </p>
-        <p className="results__wind">
+        <p className="results__text">
           Ветер: {weather.current.wind_speed_10m} {windUnit}
         </p>
       </div>
