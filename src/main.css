@@ -1,0 +1,31 @@
+:root {
+  --deep-blue: #18313f;
+  --beige: #ece7e3;
+  --electric-orange: #ff6546;
+  --turquoise: #20768c;
+  --white: #fff;
+  --ink-light: #4c626f;
+  --egg-yolk: #fff8b7;
+  --smoke-grey: #f8f8f8;
+  --border-gray: #d8d8d8;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  border: none;
+  text-decoration: none;
+  outline: none;
+  font-family: Tahoma, 'Geneva', Verdana, sans-serif;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.main {
+  flex: 1;
+}
