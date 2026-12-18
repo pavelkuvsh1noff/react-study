@@ -1,0 +1,20 @@
+.navbar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.navbar__link {
+  color: var(--deep-blue);
+  transition: all 0.3s;
+}
+
+.navbar__link:hover {
+  color: var(--ink-light);
+}
+
+.active {
+  color: var(--electric-orange);
+}
