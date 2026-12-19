@@ -91,3 +91,40 @@
     border: 2px solid var(--border-gray);
   }
 }
+
+.search_form {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.search_form__input {
+  display: flex;
+  width: 260px;
+  height: 40px;
+  flex-direction: row;
+  border: 1px solid var(--border-gray);
+  color: var(--deep-blue);
+  background-color: var(--white);
+  font-weight: 500;
+  font-size: 16px;
+  padding: 10px 16px;
+  transition: all 0.5s;
+  outline: none;
+}
+
+.search_form__button {
+  display: flex;
+  width: 130px;
+  height: 40px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  color: var(--white);
+  background-color: var(--deep-blue);
+  cursor: pointer;
+  transition: all 0.2s;
+  &:hover {
+    background-color: var(--electric-orange);
+  }
+}

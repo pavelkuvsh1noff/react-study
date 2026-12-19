@@ -13,6 +13,14 @@ async function request<T>(endpoint: string, signal?: AbortSignal): Promise<T> {
   return data;
 }
 
-export function getAllCharacters(endpoint: string, signal: AbortSignal) {
-  return request<AllCharactersResponse>(`${endpoint}`, signal);
+export function getAllCharacters(page: number, searchQuery?: string, signal?: AbortSignal) {
+  const searchParams = new URLSearchParams({
+    page: String(page),
+  });
+
+  if (searchQuery) {
+    searchParams.set('name', searchQuery);
+  }
+
+  return request<AllCharactersResponse>(`/character/?${searchParams.toString()}`, signal);
 }

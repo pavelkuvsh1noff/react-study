@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type SubmitEvent } from 'react';
 import './mainPage.css';
 import type { CharacterResponse } from '../../types/app_types';
 import { getAllCharacters } from '../../api/requestApi';
@@ -8,7 +8,12 @@ const BASE_IMAGE_URL = 'https://rickandmortyapi.com/api/character/avatar/19.jpeg
 
 export function MainPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+
   const currentPage = Number(searchParams.get('page')) || 1;
+  const searchQuery = searchParams.get('search') || '';
+
+  const [inputValue, setInputValue] = useState(searchQuery);
+
   const [characters, setCharacters] = useState<CharacterResponse[]>([]);
   const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
@@ -20,12 +25,10 @@ export function MainPage() {
     async function fetchCharacters() {
       setIsLoading(true);
       setError(null);
-      const endPoint = `/character/?page=${currentPage}`;
       try {
-        const data = await getAllCharacters(endPoint, controller.signal);
+        const data = await getAllCharacters(currentPage, searchQuery, controller.signal);
         setCharacters(data.results);
         setTotalPages(data.info.pages);
-        console.log(data.results);
       } catch (err: unknown) {
         if (err instanceof Error && err.name !== 'AbortError') {
           setError(err.message);
@@ -39,10 +42,24 @@ export function MainPage() {
 
     fetchCharacters();
     return () => controller.abort();
-  }, [currentPage]);
+  }, [currentPage, searchQuery]);
 
   function handlePageChange(pageNumber: number) {
-    setSearchParams({ page: String(pageNumber) });
+    if (searchQuery) {
+      setSearchParams({ page: String(pageNumber), name: searchQuery });
+    } else {
+      setSearchParams({ page: String(pageNumber) });
+    }
+  }
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    if (inputValue) {
+      setSearchParams({ page: String(1), search: inputValue });
+    } else {
+      setSearchParams({ page: String(1) });
+    }
   }
 
   return (
@@ -52,6 +69,18 @@ export function MainPage() {
         {error && <p className="main__title">Ошибка: {error}</p>}
         {!isLoading && !error && (
           <>
+            <form className="search_form" onSubmit={handleSubmit}>
+              <input
+                className="search_form__input"
+                value={inputValue}
+                defaultValue={searchQuery}
+                onChange={(e) => setInputValue(e.target.value)}
+                placeholder="search..."
+              />
+              <button type="submit" className="search_form__button">
+                Search
+              </button>
+            </form>
             <div className="characters">
               {characters.map((char) => (
                 <div className="character" key={char.id}>
