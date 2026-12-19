@@ -1,0 +1,18 @@
+import type { AllCharactersResponse } from '../types/app_types';
+
+const BASE_API_URL = 'https://rickandmortyapi.com/api';
+
+async function request<T>(endpoint: string, signal?: AbortSignal): Promise<T> {
+  const response = await fetch(`${BASE_API_URL}${endpoint}`, { signal });
+
+  if (!response.ok) {
+    throw new Error(`${response.status}`);
+  }
+
+  const data: T = await response.json();
+  return data;
+}
+
+export function getAllCharacters(endpoint: string, signal: AbortSignal) {
+  return request<AllCharactersResponse>(`${endpoint}`, signal);
+}
