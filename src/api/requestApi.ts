@@ -1,4 +1,4 @@
-import type { AllCharactersResponse } from '../types/app_types';
+import type { AllCharactersResponse, CharacterResponse } from '../types/app_types';
 
 const BASE_API_URL = 'https://rickandmortyapi.com/api';
 
@@ -23,4 +23,8 @@ export function getAllCharacters(page: number, searchQuery?: string, signal?: Ab
   }
 
   return request<AllCharactersResponse>(`/character/?${searchParams.toString()}`, signal);
+}
+
+export function getCharacter(id: string, signal?: AbortSignal) {
+  return request<CharacterResponse>(`/character/${id}`, signal);
 }

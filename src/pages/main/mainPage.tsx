@@ -2,7 +2,7 @@ import { useEffect, useState, type SubmitEvent } from 'react';
 import './mainPage.css';
 import type { CharacterResponse } from '../../types/app_types';
 import { getAllCharacters } from '../../api/requestApi';
-import { useSearchParams } from 'react-router';
+import { Link, Outlet, useSearchParams } from 'react-router';
 
 const BASE_IMAGE_URL = 'https://rickandmortyapi.com/api/character/avatar/19.jpeg';
 
@@ -73,7 +73,6 @@ export function MainPage() {
               <input
                 className="search_form__input"
                 value={inputValue}
-                defaultValue={searchQuery}
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder="search..."
               />
@@ -83,7 +82,12 @@ export function MainPage() {
             </form>
             <div className="characters">
               {characters.map((char) => (
-                <div className="character" key={char.id}>
+                // Возможно следует перенести получение пути в отдельную функцию
+                <Link
+                  to={`/${String(char.id)}?${searchParams.toString()}`}
+                  className="character"
+                  key={char.id}
+                >
                   <img
                     className="character__image"
                     src={BASE_IMAGE_URL}
@@ -91,7 +95,7 @@ export function MainPage() {
                     loading="lazy"
                   />
                   <p className="character__name">{char.name}</p>
-                </div>
+                </Link>
               ))}
             </div>
             <div className="pagination">
@@ -117,6 +121,7 @@ export function MainPage() {
             </div>
           </>
         )}
+        <Outlet />
       </div>
     </main>
   );
