@@ -14,6 +14,27 @@ export function AboutPage() {
           display detailed character cards. All up-to-date information is powered by the open Rick
           and Morty API.
         </p>
+        <p className="about__text">
+          Created by{' '}
+          <a
+            className="about__link"
+            href="https://github.com/pavelkuvsh1noff"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Pavel Kuvshinov
+          </a>{' '}
+          as learning project in the{' '}
+          <a
+            className="about__link"
+            href="https://rs.school/courses/reactjs"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            RS School React Course
+          </a>
+          .
+        </p>
       </div>
     </main>
   );

@@ -23,3 +23,11 @@
 .about__text {
   font-size: 16px;
 }
+
+.about__link {
+  color: var(--deep-blue);
+  transition: all 0.3s;
+  &:hover {
+    color: var(--electric-orange);
+  }
+}

@@ -20,6 +20,14 @@ export function MainPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!searchParams.get('page')) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.set('page', '1');
+      setSearchParams(nextParams, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
+  useEffect(() => {
     const controller = new AbortController();
 
     async function fetchCharacters() {
@@ -68,59 +76,57 @@ export function MainPage() {
         {isLoading && <p className="main__title">Загрузка персонажей...</p>}
         {error && <p className="main__title">Ошибка: {error}</p>}
         {!isLoading && !error && (
-          <>
-            <div className="main__content">
-              <form className="search_form" onSubmit={handleSubmit}>
-                <input
-                  className="search_form__input"
-                  value={inputValue}
-                  onChange={(e) => setInputValue(e.target.value)}
-                  placeholder="search..."
-                />
-                <button type="submit" className="search_form__button">
-                  Search
-                </button>
-              </form>
-              <div className="characters">
-                {characters.map((char) => (
-                  <Link
-                    to={`character/${String(char.id)}?${searchParams.toString()}`}
-                    className="character"
-                    key={char.id}
-                  >
-                    <img
-                      className="character__image"
-                      src={BASE_IMAGE_URL}
-                      alt={char.name}
-                      loading="lazy"
-                    />
-                    <p className="character__name">{char.name}</p>
-                  </Link>
-                ))}
-              </div>
-              <div className="pagination">
-                <button
-                  type="button"
-                  className="pagination__button"
-                  disabled={currentPage <= 1}
-                  onClick={() => handlePageChange(currentPage - 1)}
+          <div className="main__content">
+            <form className="search_form" onSubmit={handleSubmit}>
+              <input
+                className="search_form__input"
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                placeholder="search..."
+              />
+              <button type="submit" className="search_form__button">
+                Search
+              </button>
+            </form>
+            <div className="characters">
+              {characters.map((char) => (
+                <Link
+                  to={`character/${String(char.id)}?${searchParams.toString()}`}
+                  className="character"
+                  key={char.id}
                 >
-                  ◀
-                </button>
-                <p>
-                  {currentPage} / {totalPages}
-                </p>
-                <button
-                  type="button"
-                  className="pagination__button"
-                  disabled={currentPage >= totalPages}
-                  onClick={() => handlePageChange(currentPage + 1)}
-                >
-                  ▶
-                </button>
-              </div>
+                  <img
+                    className="character__image"
+                    src={BASE_IMAGE_URL}
+                    alt={char.name}
+                    loading="lazy"
+                  />
+                  <p className="character__name">{char.name}</p>
+                </Link>
+              ))}
             </div>
-          </>
+            <div className="pagination">
+              <button
+                type="button"
+                className="pagination__button"
+                disabled={currentPage <= 1}
+                onClick={() => handlePageChange(currentPage - 1)}
+              >
+                ◀
+              </button>
+              <p>
+                {currentPage} / {totalPages}
+              </p>
+              <button
+                type="button"
+                className="pagination__button"
+                disabled={currentPage >= totalPages}
+                onClick={() => handlePageChange(currentPage + 1)}
+              >
+                ▶
+              </button>
+            </div>
+          </div>
         )}
         <Outlet />
       </div>
