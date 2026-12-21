@@ -46,7 +46,7 @@ export function MainPage() {
 
   function handlePageChange(pageNumber: number) {
     if (searchQuery) {
-      setSearchParams({ page: String(pageNumber), name: searchQuery });
+      setSearchParams({ page: String(pageNumber), search: searchQuery });
     } else {
       setSearchParams({ page: String(pageNumber) });
     }
@@ -82,9 +82,8 @@ export function MainPage() {
             </form>
             <div className="characters">
               {characters.map((char) => (
-                // Возможно следует перенести получение пути в отдельную функцию
                 <Link
-                  to={`/${String(char.id)}?${searchParams.toString()}`}
+                  to={`character/${String(char.id)}?${searchParams.toString()}`}
                   className="character"
                   key={char.id}
                 >

@@ -20,12 +20,12 @@ export function DetailedCharacter() {
     const characterId: string = id;
     const controller = new AbortController();
 
-    async function fetchCharacter(id: string) {
+    async function fetchCharacter(elemId: string) {
       setError(null);
       setIsLoading(true);
 
       try {
-        const data = await getCharacter(id, controller.signal);
+        const data = await getCharacter(elemId, controller.signal);
         setCharacter(data);
         console.log(data);
       } catch (err: unknown) {
@@ -33,7 +33,7 @@ export function DetailedCharacter() {
           setError(err.message);
         }
       } finally {
-        if (controller.signal.aborted) {
+        if (!controller.signal.aborted) {
           setIsLoading(false);
         }
       }

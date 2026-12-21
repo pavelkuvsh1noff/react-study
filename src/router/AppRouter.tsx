@@ -10,7 +10,7 @@ export function AppRouter() {
     <Routes>
       <Route element={<MainLayout />}>
         <Route path="/" element={<MainPage />}>
-          <Route path="/:id" element={<DetailedCharacter />} />
+          <Route path="character/:id" element={<DetailedCharacter />} />
         </Route>
         <Route path="about" element={<AboutPage />} />
         <Route path="*" element={<NotFoundPage />} />
