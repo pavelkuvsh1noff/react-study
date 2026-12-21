@@ -15,6 +15,7 @@
   width: 20px;
   height: 20px;
   font-size: 26px;
+  background-color: transparent;
   color: var(--electric-orange);
   transition: all 0.3s;
   position: absolute;
@@ -31,14 +32,16 @@
   flex-direction: column;
   align-items: center;
   gap: 5px;
+  width: 240px;
 }
 
 .detailed_character__text {
   font-size: 18px;
+  text-align: center;
 }
 
 .detailed_character__img {
-  width: 180px;
-  height: 180px;
+  width: 200px;
+  height: 200px;
   border-radius: 2px;
 }

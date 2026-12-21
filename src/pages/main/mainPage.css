@@ -9,12 +9,21 @@
 
 .main__wrapper {
   display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 20px 10px;
+}
+
+.main__content {
+  display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 10px;
   width: 100%;
-  padding: 20px;
 }
 
 .main__title {
