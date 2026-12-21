@@ -74,7 +74,7 @@ test.describe('Rick and Morty Catalog E2E', () => {
     });
 
     await page.route('**/api/character/1', async (route) => {
-      await new Promise((resolve) => {
+      await new Promise<void>((resolve) => {
         setTimeout(resolve, 150);
       });
       await route.fulfill({ json: mockPage1.results[0] });
@@ -82,7 +82,7 @@ test.describe('Rick and Morty Catalog E2E', () => {
   });
 
   test('1. Пагинация списка и обновление URL', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
 
     await expect(page.getByText('Rick Sanchez')).toBeVisible();
     await expect(page.getByText('1 / 2')).toBeVisible();
@@ -93,19 +93,19 @@ test.describe('Rick and Morty Catalog E2E', () => {
     await expect(prevButton).toBeDisabled();
     await nextButton.click();
 
-    await expect(page).toHaveURL(/\/\?page=2$/u);
+    await expect(page).toHaveURL(/\/react-study\/routing\/\?page=2$/u);
     await expect(page.getByText('Morty Smith')).toBeVisible();
     await expect(page.getByText('2 / 2')).toBeVisible();
   });
 
   test('2. Открытие, загрузка и закрытие подробной карточки', async ({ page }) => {
-    await page.goto('/?page=1');
+    await page.goto('./?page=1');
 
     await expect(page.locator('.detailed_character')).toBeHidden();
 
     await page.getByRole('link', { name: /rick sanchez/iu }).click();
 
-    await expect(page).toHaveURL(/\/character\/1\?page=1$/u);
+    await expect(page).toHaveURL(/\/react-study\/routing\/character\/1\?page=1$/u);
     await expect(page.getByText('Загрузка персонажа...')).toBeVisible();
 
     await expect(page.getByText('Scientist')).toBeVisible();
@@ -113,23 +113,23 @@ test.describe('Rick and Morty Catalog E2E', () => {
 
     await page.getByRole('button', { name: '×' }).click();
 
-    await expect(page).toHaveURL(/\/\?page=1$/u);
+    await expect(page).toHaveURL(/\/react-study\/routing\/\?page=1$/u);
     await expect(page.locator('.detailed_character')).toBeHidden();
   });
 
   test('3. Поиск персонажей со сбросом страницы на 1', async ({ page }) => {
-    await page.goto('/?page=2');
+    await page.goto('./?page=2');
     await expect(page.getByText('Morty Smith')).toBeVisible();
 
     await page.getByPlaceholder('search...').fill('Rick');
     await page.getByRole('button', { name: 'Search' }).click();
 
-    await expect(page).toHaveURL(/\/\?page=1&search=Rick$/u);
+    await expect(page).toHaveURL(/\/react-study\/routing\/\?page=1&search=Rick$/u);
     await expect(page.getByText('Rick Sanchez')).toBeVisible();
   });
 
   test('4. Отображение страницы 404 на несуществующем адресе', async ({ page }) => {
-    await page.goto('/non-existent-route');
+    await page.goto('non-existent-route');
 
     await expect(
       page.getByRole('heading', { name: /sorry, we can.*find this page/iu }),
