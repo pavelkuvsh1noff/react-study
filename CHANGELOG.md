@@ -61,3 +61,63 @@
   stubbing, loading and error handling.
 - **TODO:** In the testing-strategy step, decide how unit tests and E2E avoid depending on the real
   network.
+
+## 2026-12-25 — Types, API module, and where errors surface
+
+- **Did:** Wrote `Product` and `ProductRating` from a real FakeStore API response, and `getProducts(limit?)`
+  in `src/api/productsApi.ts` (throws on a non-OK response). Installed `@reduxjs/toolkit` and `react-redux`
+  (`31aa0fd`). Coach review of the same code: `pnpm lint`, `pnpm build`, `pnpm test` green; `pnpm format`
+  fails on both new files at the time of this entry.
+- **Options considered:** None presented — this step was the student's own plan (types → API requests).
+  Before the code, the student was asked to sketch three things: where the request function lives, what it
+  returns on an error, and who shows loading and error to the user.
+- **Decision & justification:** Errors are shown in the product list. Student's words: «ошибка будет
+  выводиться в списке продуктов».
+- **Concepts explained:** review findings, left as questions for the student: a network failure rejects
+  `fetch` itself, which is a different shape of error from an HTTP status; what URL `getProducts(0)`
+  builds and whether `limit` is needed anywhere in the task; `response.json()` is untyped at the API
+  boundary, so TypeScript does not check that the payload is `Product[]`.
+- **TODO:** Run `pnpm format:fix`. Try the offline experiment (DevTools → Network → Offline) and note what
+  the rejection looks like. Answer the `limit` and `response.json()` questions when the first tests for
+  `getProducts` are written. Confirm where the loading state is shown.
+
+## 2026-12-25 — Cart item shape: product copy + quantity
+
+- **Did:** Decided what a cart item looks like — the first part of the store-shape decision.
+  `CartItem extends Product { quantity }` in `src/types/products.ts` stays as written.
+- **Options considered:** A. Reference — `{ id, quantity }`, with title and price taken from the products
+  list; B. Copy — the whole `Product` plus `quantity`. Criteria given as questions: where a cart line gets
+  its title and price; what the user sees after a reload (Feature 7), while products are being loaded
+  again, or when a product is gone or its price has changed; what data the total selector needs and where
+  it gets it; how complex the fixtures for reducer and selector tests are. Reading pointed to:
+  `docs/state-management.md` → _Redux Toolkit Path_ → Redux Essentials, part "Using Redux Data" (how the
+  tutorial stores entities and references between them).
+- **Decision & justification:** B — the copy. Student's words: «Думаю будет меньше лишних связей».
+- **Concepts explained:** reference vs copy as two ways to link a cart line to a product, and what each
+  means for rendering, derived totals, rehydration and tests.
+- **TODO:** The rest of the store-shape decision before any store code: what is server data and what is
+  client state, what is derived rather than stored, which slices and selectors are needed. Keep the
+  reload case in mind for the cart page (stale price, missing product).
+
+## 2026-12-25 — Layout sketch and cart UI: flyout
+
+- **Did:** Sketched the layout: on the products page — product cards, header and footer; in the header —
+  the theme toggle, a button that opens the cart, and the store name as text; links to the student's
+  GitHub and to the school page (the student wrote "header" twice — most likely the footer; to be
+  confirmed). Decided the cart's shape in the UI: a flyout. Reordered the roadmap again: layout → store →
+  cart and the other features, with unit tests right after the store. Student ran `pnpm format:fix` on
+  both new files; `pnpm format` and `pnpm lint` are green.
+- **Options considered:** Cart UI — no list of options was presented; the student read Feature 4 ("a cart
+  summary (e.g., sticky flyout)") and chose from what the task suggests. Before the layout the student was
+  asked to sketch components, the place of the theme toggle and the cart summary, who calls
+  `getProducts`, and whether the theme toggle is a plain button at this step — and to decide the router.
+- **Decision & justification:** The cart is a flyout (pop-up). Student's words: «я посмотрел feature 4 и
+  для корзины можно сделать всплывающее окно. Так и хочу реализовать эту фичу». Data fetching is an
+  intention, not a decision yet: «getproducts предполагаю вызывать в slice когда буду делать хранилище».
+- **Concepts explained:** which task decisions the sketch depends on: what "navigation" means in this app
+  (the router) and where the data fetch lives.
+- **TODO:** Router decision (React Router / TanStack Router / no router) — asked, not yet answered; it
+  decides what "persists across navigation" (Features 4 and 9) means here. Confirm: the links live in the
+  footer; the theme toggle is a plain button at this step; where the cards take their data while the
+  fetch waits for the store. `getProducts` in a slice — to be decided with a reason at the store-shape
+  step.
