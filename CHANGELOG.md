@@ -121,3 +121,73 @@
   footer; the theme toggle is a plain button at this step; where the cards take their data while the
   fetch waits for the store. `getProducts` in a slice — to be decided with a reason at the store-shape
   step.
+
+## 2026-12-26 — Static layout: components and mock data
+
+- **Did:** Added `Header` (store name as `<h1>`, theme toggle button, cart button), `ProductList` with
+  `ProductCard` (props only), `Footer` (links to the student's GitHub and to the RS School React course),
+  a small global reset in `src/main.css`; composed them in `App.tsx`. No component logic yet; the cart
+  flyout is postponed until after the store. Added mock data in `src/mocks/shopMocks.ts` —
+  `MOCK_PRODUCTS` copied from the real API, and `MOCK_CART` — for display now and for tests later. Coach
+  review: `pnpm format`, `pnpm lint`, `pnpm build` green; `pnpm test` fails — the smoke test in
+  `src/App.test.tsx` still expects a heading matching "mini-shop", while the header renders "Mini Shop".
+  `e2e/example.spec.ts` carries the same expectation (not run at the time of this entry).
+- **Options considered:** None presented for the layout itself — it follows the student's sketch. Open
+  questions put to the student before the code: where the cards take their data while the fetch waits for
+  the store; whether the theme toggle is a plain button; the accessible names of the buttons; the router.
+- **Decision & justification:** The cards are fed by mock data for now. Student's words: «добавил моковые
+  данные для временного отображения. В будущем буду использовать их для тестирования». No logic in the
+  components until the store exists: «Логику в компоненты не добавлял. Буду добавлять после того как
+  добавлю store».
+- **Concepts explained:** review findings, left as questions: a global `outline: none` removes the
+  keyboard focus indicator; heading levels jump from `<h1>` to `<h3>`; the smoke tests encode the
+  placeholder heading and need a decision — change the heading, change the expectation, or replace the
+  smoke tests with real ones; `MOCK_CART` repeats the first product literally; for the store step — how
+  the list will get its data (props or its own subscription).
+- **TODO:** Fix the failing smoke test and check `pnpm e2e`. Decide on `outline: none` and the heading
+  levels. Router decision — asked three times, no answer yet; still needed before the "cart persists
+  across navigation" journey. Store-shape decision before any store code: products in the store or not;
+  what is stored vs derived; slices and selectors.
+
+## 2026-12-26 — Store shape: products and cart in the store, two slices
+
+- **Did:** Decided the store's shape before any store code. Nothing implemented yet.
+- **Options considered:** Products — A. only the cart in the store, products requested by the list
+  component; B. products and cart in the store, products loaded by async logic in a slice. Criteria given
+  as questions: who changes each piece of data — the user or the server; which states loading has and
+  where they live in each option; what has to be reworked when RTK Query arrives in Task 4; how to mock
+  `getProducts` in tests in each option; Feature 3 — how to keep adding an item from re-rendering the
+  product list. For "stored vs derived" and "slices and selectors" the questions were open. Reading
+  pointed to: `docs/state-management.md` → _Redux Toolkit Path_ → Redux Essentials, parts 3 (Basic Redux
+  Data Flow) and 5 (Async Logic and Data Fetching), and the part on selectors and performance.
+- **Decision & justification:** B — products and cart both live in the store. Student's words: «Продукты и
+  корзина будут в store. Продукты будет загружать async-логика в слайсе». **Declined by student — chose
+  B but gave no reason**; the one-line "why" was asked for with the options and again on 2026-12-26.
+  Justification still owed. Stored vs derived: «Минимальный набор данных для хранения — это массив
+  товаров каталога, статус/ошибка его загрузки, массив позиций корзины и флаг открытия окна. Остальное —
+  общее количество штук, общая сумма заказа, стоимость каждой строки, пустота корзины и так далее — будет
+  вычисляться через селекторы». Slices and selectors: «Думаю будет два слайса: корзина и список товаров.
+  В слайсе товаров будет селектор продуктов, статуса загрузки и ошибки. В слайсе корзины будут селектор
+  всех товаров в корзине, статус открытой корзины, количество товара и общая цена».
+- **Concepts explained:** stored vs derived state — what is the minimal set of data everything else is
+  computed from; selectors live next to a slice but receive the whole store state.
+- **TODO:** One-line reason for putting products in the store. Where the open-window flag lives — options
+  and criteria given on 2026-12-26, awaiting the student's choice. First slice, then the products slice
+  with async logic, then `configureStore` + `<Provider>`; the student explains the dispatch flow with
+  the first slice.
+
+## 2026-12-26 — Router: not decided
+
+- **Did:** Nothing implemented for navigation: the app is a single page and the cart is a flyout.
+- **Options considered:** React Router / TanStack Router / no router ("pages" switched by state). Criteria:
+  what "persists across navigation" (Feature 4) actually requires, and what "navigation" is in this app
+  given the E2E journey "cart persists across navigation" (Feature 9); setup cost against what the
+  student already knows from the Routing task; the pairing — TanStack Router belongs to the TanStack
+  family (like TanStack Query), React Router is a standalone library. Reading pointed to: `docs/router.md`
+  and the TanStack Router documentation.
+- **Decision & justification:** Declined by student — asked on 2026-12-25 and three times in total by
+  2026-12-26; the student did not answer. The decision stays open and is needed before the "cart persists
+  across navigation" journey (Features 4 and 9) or as soon as a second page appears.
+- **Concepts explained:** what "navigation" can mean in a single-page app with a flyout cart; that the
+  header, cards and footer do not depend on this decision.
+- **TODO:** Decide, or postpone with a named moment to revisit.
