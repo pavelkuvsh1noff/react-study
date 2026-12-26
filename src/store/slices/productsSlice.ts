@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import type { Product } from '../../types/products';
 import { getProducts } from '../../api/productsApi';
+import type { RootState } from '..';
 
 interface ProductsState {
   items: Product[];

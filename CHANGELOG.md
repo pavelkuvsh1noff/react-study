@@ -268,3 +268,23 @@
   `pending`, `fulfilled` or `rejected` actions that the `extraReducers` react to. On `RootState`: «RootState
   будет браться из store когда он будет написан» — correct.
 - **TODO:** Watch the three lifecycle actions in Redux DevTools once the store is wired.
+
+## 2026-12-26 — Store wired: configureStore, Provider, typed hooks
+
+- **Did:** Added `src/store/index.ts` — `store = configureStore({ reducer: { products } })`, `RootState`,
+  `AppDispatch`; `src/store/hooks.ts` with typed `useAppDispatch` and `useAppSelector`; wrapped `<App />`
+  in `<Provider store={store}>` in `src/main.tsx`; the products slice now imports `RootState` from the
+  store. Nothing dispatches or subscribes yet, so the app looks the same. Coach checks: `pnpm format`,
+  `pnpm lint`, `pnpm build` green; `pnpm test` fails — still no test files (deferred by the student).
+- **Options considered:** None presented — the wiring follows Redux Essentials parts 2–3 and the
+  TypeScript guides. The student was asked to think where `<Provider>` lives (`main.tsx` or `App.tsx`)
+  with unit tests in mind.
+- **Decision & justification:** No new decision — the wiring follows the logged ones (Redux Toolkit,
+  store shape). `<Provider>` was placed in `main.tsx`; the reason was not stated.
+- **Concepts explained:** two explain-back questions asked against this code: the slice imports
+  `RootState` from the store while the store imports the reducer from the slice — is that a circular
+  dependency and why does it work; why typed hooks exist next to plain `useSelector` / `useDispatch`.
+  Pointed out as a consequence: with the provider in `main.tsx`, component tests will have to render
+  inside `<Provider>` with a test store.
+- **TODO:** Answer the two questions. Cart slice: add it to `reducer`; decide in code what `addToCart`
+  does for an item already in the cart and what `changeQuantity` does at zero.
