@@ -191,3 +191,80 @@
 - **Concepts explained:** what "navigation" can mean in a single-page app with a flyout cart; that the
   header, cards and footer do not depend on this decision.
 - **TODO:** Decide, or postpone with a named moment to revisit.
+
+## 2026-12-26 — Router: no router
+
+- **Did:** Answered the question left open in "Router: not decided". Nothing implemented for navigation.
+- **Options considered:** Same options, criteria and reading as in "Router: not decided" (React Router /
+  TanStack Router / no router).
+- **Decision & justification:** No router. Student's words: «Роутинг настраивать не буду. Открытие
+  предполагаю сделать в виде всплывающего окна» — the second sentence is read as the reason: the cart opens
+  as a pop-up window.
+- **Concepts explained:** None in this step.
+- **TODO:** Say what "navigation" will be in an app without a router, given the E2E journey "cart persists
+  across navigation" (Feature 9) and Feature 4 — asked on 2026-12-26, not answered yet. The location of
+  the open-window flag was not named either (see the next entry).
+
+## 2026-12-26 — Products slice (not wired yet); unit tests deferred
+
+- **Did:** Wrote `src/store/slices/productsSlice.ts`: state `items`, `status`
+  (`idle | loading | succeeded | failed`) and `error`; the `fetchProducts` thunk over `getProducts`;
+  `extraReducers` for pending / fulfilled / rejected; selectors `selectProducts`, `selectProductsStatus`,
+  `selectProductsError`. Not connected to a store or to components yet. Handled the layout review tails:
+  removed `outline: none` from the global reset; deleted the failing smoke test `src/App.test.tsx`. Coach
+  checks: `pnpm format` and `pnpm lint` green; `pnpm build` fails — `RootState` is not defined yet
+  (`productsSlice.ts:42–44`); `pnpm test` fails — no test files left.
+- **Options considered:** The slice follows Redux Essentials part 5; its state and selectors were decided
+  in "Store shape" (2026-12-26). For the tails the student was asked to fix or replace the smoke test and
+  to decide on `outline: none` and the heading levels.
+- **Decision & justification:** Unit tests — **Deferred by student**. Student's words: «Убрал падающий
+  тест. В данный момент решил не исправлять, а когда буду писать все тесты сразу напишу все необходимые
+  тесты». Revisit at the testing-strategy step and before any push: the pre-push hook runs `pnpm test`.
+  Outline — the global `outline: none` was removed; student's words: «Исправил свойство outline. Если мне
+  не будет нравится оформление элемента то только в таком случае буду исправлять outline». Heading levels
+  — the student wrote «Также добавил h2»; no `<h2>` was found in `src/` at the time of this entry (the
+  component files are unchanged since the layout commit) — to be confirmed. The one-line reason for
+  "products in the store" is still owed; asked for again with this entry.
+- **Concepts explained:** review findings, left as questions: where `RootState` will come from; what
+  `dispatch(fetchProducts())` does without an argument (optional `limit`); what the user sees in the list
+  on a 404 and with no network (`action.error.message`). Explain-back asked against this code: why
+  `state.status = 'loading'` is allowed inside `createSlice` although the task penalises direct state
+  mutation, and who changes state between `dispatch(fetchProducts())` and `status === 'succeeded'`.
+- **TODO:** Answer the explain-back questions. Define the store (`RootState`, `AppDispatch`) so the build
+  is green. Decide where the open-window flag lives — options and criteria given on 2026-12-26, not
+  answered yet. Confirm the `<h2>`. Revisit the reason for products in the store when writing the
+  rationale (Feature 6).
+
+## 2026-12-26 — Open-window flag: in the cart slice
+
+- **Did:** Decided where the "cart window is open" flag lives, before the cart slice is written. No code
+  yet.
+- **Options considered:** In the cart slice; in the local state of the component that owns the button and
+  the window; in a separate UI slice. Criteria given as questions: who needs the flag — only the button
+  and the window, or also the "add to cart" button; Feature 7 — what ends up in `localStorage` if the
+  whole cart slice is persisted; Feature 3 — what re-renders when the flag changes in each option; how it
+  is tested. Reading pointed to: `docs/state-management.md` → _Additional Resources_ → _General State
+  Management_.
+- **Decision & justification:** In the cart slice. **Declined by student — chose but gave no reason**; the
+  one-line "why" was asked for with the options and again after the choice. Justification still owed.
+  Student's words: «Я думаю сделать флаг открытия окна в слайсе корзины».
+- **Concepts explained:** where UI state can live — a store slice, local component state, or a separate
+  slice — and what each choice affects.
+- **TODO:** One-line reason for the choice. Keep the persistence criterion in mind at the persistence step
+  (Feature 7).
+
+## 2026-12-26 — Explain-back: products slice
+
+- **Did:** The student explained their own slice (`src/store/slices/productsSlice.ts`) in their own words,
+  asked against the code. The `<h2>` heading was saved in `productList.tsx` after the earlier miss.
+- **Options considered:** None — no decision in this step; three questions were asked.
+- **Decision & justification:** Not a decision step — a check of understanding.
+- **Concepts explained:** Student's words. On `state.status = 'loading'` inside `createSlice`: «Это не
+  совсем мутация. В данном случае работает под капотом библиотека immer, она перехватывает изменения и
+  создает объект иммутабельный» — correct: Immer, built into Redux Toolkit, records the changes made to a
+  draft and produces a new state object, while the original stays untouched. On the flow from dispatch to
+  `succeeded`: «getProducts вызывает внутренний обработчик (middleware), а state меняют редюсеры слайса»
+  — correct as far as it goes; the missing link was pointed out: the thunk itself dispatches the
+  `pending`, `fulfilled` or `rejected` actions that the `extraReducers` react to. On `RootState`: «RootState
+  будет браться из store когда он будет написан» — correct.
+- **TODO:** Watch the three lifecycle actions in Redux DevTools once the store is wired.
