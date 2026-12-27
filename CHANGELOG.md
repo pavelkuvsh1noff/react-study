@@ -288,3 +288,47 @@
   inside `<Provider>` with a test store.
 - **TODO:** Answer the two questions. Cart slice: add it to `reducer`; decide in code what `addToCart`
   does for an item already in the cart and what `changeQuantity` does at zero.
+
+## 2026-12-27 — Cart slice: add / remove / update quantity, open flag, selectors
+
+- **Did:** Wrote `src/store/slices/cartSlice.ts` — state `items: CartItem[]` and `isOpen`; reducers
+  `addToCart`, `removeFromCart`, `updateCart`, `clearCart`, `openCart`, `closeCart`; selectors
+  `selectCartItems`, `selectIsCartOpen`, `selectTotalCount`, `selectTotalPrice`; registered as `cart` in
+  the store. Not connected to components yet. Coach checks: `pnpm format`, `pnpm lint`, `pnpm build` green;
+  `pnpm test` fails — no test files yet (deferred by the student).
+- **Options considered:** None presented — the slice follows the logged store-shape decisions (cart item
+  as a product copy, open flag in the cart slice, derived totals). Before the code the student was asked
+  what `addToCart` does for an item already in the cart and what the quantity change does at zero.
+- **Decision & justification:** Behaviors chosen by the student. Student's words: «addToCart не добавит
+  дубликат, а найдёт существующую позицию по id и увеличит её количество на 1. Если количество станет
+  равно 0 (или меньше), changeQuantity полностью удалит товар из корзины, не оставляя позиций с нулевым
+  количеством». The quantity reducer is named `updateCart` in the code.
+- **Concepts explained:** review findings, left as questions: after `addToCart`, which parts of the state
+  get new objects and which keep their references, and what re-renders because of that (Feature 3);
+  whether `clearCart` is used anywhere in the task or the layout; the name `updateCart` against the
+  described behavior; floating point in the total (3 × 109.95) as a future test case.
+- **TODO:** Answer the questions. Connect the components: who dispatches `fetchProducts` and when; the
+  three list states (loading / error / data) and their copy; how Feature 3 (no needless re-render of the
+  product list) will be checked. Still unanswered from the store step: the circular `RootState` import
+  and the purpose of the typed hooks.
+
+## 2026-12-27 — Explain-back: store wiring; plan for connecting ProductList
+
+- **Did:** The student answered the questions asked against the store code and planned the next chunk.
+  Nothing is wired yet — the list still reads `MOCK_PRODUCTS`.
+- **Options considered:** No options presented — two open questions: who and when dispatches
+  `fetchProducts`; how to check that adding an item does not re-render the product list (Feature 3).
+- **Decision & justification:** `ProductList` dispatches `fetchProducts` on its first mount. Student's
+  words: «Компонент ProductList отправляет fetchProducts при своём первом монтировании». The reason was
+  not stated. Feature 3 is checked in a test. Student's words: «Проверку того что добавление товара не
+  перерисовывает список товаров буду делать в тесте» — the test itself waits for the testing step.
+- **Concepts explained:** Student's words. On the circular import between the store and the slice:
+  «приложение работает без ошибок, потому что при компиляции TypeScript полностью удаляет import type и в
+  итоговом JavaScript никакого цикла не остаётся» — correct. On the typed hooks: «useAppDispatch и
+  useAppSelector нужны, чтобы заранее "вшить" типы вашего конкретного стора (AppDispatch и RootState) в
+  стандартные хуки react-redux один раз на весь проект» — correct; added: the typed `dispatch` is what
+  lets thunks type-check.
+- **TODO:** Connect `ProductList`: the three states (loading / error / data) and their copy; how a screen
+  reader learns about loading and failure; after wiring, check in Redux DevTools and the Network tab how
+  many requests leave on page load and why. Still unanswered: what gets a new object after `addToCart`
+  (Feature 3); `clearCart` usage; the name `updateCart`; navigation without a router.
