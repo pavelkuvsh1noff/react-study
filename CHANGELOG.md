@@ -417,3 +417,93 @@
   then think about focus after closing and about the focusable backdrop. Still open: splitting `Cart`
   (lint warning); the hardcoded `aria-label` of the cart button; the double request in development; the
   loading and error states; navigation without a router.
+
+## 2026-12-27 — Explain-back: two requests on page load
+
+- **Did:** The student answered why two requests leave on one page load in development. No code change.
+- **Options considered:** None — a check of understanding. What to do about the duplicate request in
+  development was not decided.
+- **Decision & justification:** Not a decision step. Student's words: «Два запроса происходят из-за того
+  что при разработке в react все происходит два запроса. При деплое будет один же».
+- **Concepts explained:** correct in substance: React StrictMode (wrapping the app in `src/main.tsx`)
+  re-runs effect setup in development only, so a production build sends one request. StrictMode was not
+  named by the student. Left as a question: why the `status === 'idle'` guard does not stop the second
+  call (both runs of the effect close over the same render's `status`); and whether to leave the
+  development-only duplicate as it is or to prevent duplicate requests — Redux Essentials part 5 covers
+  that.
+- **TODO:** Decide whether the duplicate request in development stays.
+
+## 2026-12-27 — Theme via Context (first version)
+
+- **Did:** Added `src/context/themeContex.tsx`: `Theme = 'light' | 'dark'`, a context created with a `null`
+  default, `ThemeProvider` with `useState('light')`, a `useEffect` that sets `data-theme` on `<html>`,
+  `toggleTheme`, and a `useTheme` hook that throws outside the provider. Wired `ThemeProvider` in
+  `src/main.tsx`; the header button uses `useTheme`. CSS variables for light and dark in `src/main.css`
+  (`[data-theme='dark']`); component styles are not switched over yet. The header cart button's
+  `aria-label` is now dynamic. The three theme questions asked before the code (rationale, value shape,
+  initial value) were not answered in words; the choices are visible in the code. Coach checks:
+  `pnpm build` green; `pnpm format` fails on `themeContex.tsx`, `header.tsx`, `main.css`; `pnpm lint`
+  warns `prefer-dom-node-dataset` and `max-lines-per-function` (`Cart`); `pnpm test` fails — no test files
+  yet (deferred by the student).
+- **Options considered:** Context value shape: only the theme / theme and toggle together / two contexts.
+  Criteria given: who reads what; what re-renders when the theme changes; how to keep a stable reference
+  to the value; how to test. Initial value: system setting / saved choice / constant. Rationale criteria
+  for Feature 6: how often each value changes, how many components read it, no selective subscription in
+  Context. Reading pointed to: `docs/context-api.md` → _Understanding Context API_.
+- **Decision & justification:** As written in the code: theme and the toggle function in one value;
+  initial theme is the `'light'` constant, not read from the system and not remembered. The rationale
+  "theme in Context, cart in the store" in the student's own words was asked for and not given yet — it
+  is the graded Feature 6.
+- **Concepts explained:** the direct DOM use here is the one the task allows (the theme attribute in a
+  `useEffect`). Coach's browser check of the student's dev server (computed styles only): the toggle
+  works — `data-theme` goes light → dark → light, the button text changes, the body background follows
+  the variable. In dark mode the headings and prices stay `rgb(0, 0, 0)` on a `#121212` background,
+  because component styles do not use the variables yet. Findings left as questions: when
+  `ThemeProvider` re-renders and what consumers get from the inline `value` object; what a screen reader
+  learns about the current theme from the button; the file name `themeContex.tsx` (a letter missing).
+- **TODO:** Write the Feature 6 rationale in the student's own words. Fix formatting; finish the dark-mode
+  styles so the whole app switches; decide on the lint warning; rename the file. Still open from earlier:
+  cart focus on open (the second half of variant B), `Cart` length, the loading and error states,
+  navigation without a router.
+
+## 2026-12-27 — Theme rationale (Feature 6) and memoized context value
+
+- **Did:** The student wrote the rationale for Feature 6 in their own words and fixed the context value:
+  `toggleTheme` is wrapped in `useCallback`, `value` in `useMemo` with `[theme, toggleTheme]`. The context
+  file was renamed to `src/context/ThemeContext.tsx`. Coach checks: `pnpm build` green; `pnpm format`
+  still fails on `ThemeContext.tsx`, `header.tsx`, `main.css`; `pnpm lint` still warns
+  `prefer-dom-node-dataset` and `max-lines-per-function`; `pnpm test` fails — no test files yet (deferred
+  by the student).
+- **Options considered:** Same criteria as in "Theme via Context (first version)": how often each value
+  changes; how many components read it; no selective subscription in Context. For the value — the
+  question was when `ThemeProvider` re-renders and what consumers get from an object created in JSX.
+- **Decision & justification:** Theme in Context, cart in the store. Student's words: «Тему кладут в React
+  Context, потому что она меняется редко и затрагивает весь интерфейс целиком, а корзину — в Redux store,
+  так как она обновляется часто, требует сложной логики и точечных перерисовок отдельных компонентов». The
+  memoized value: «В моем случае все было бы нормально не было бы ререндеров, так у нас нет родительского
+  компонента у themeProvider. Решил переписать».
+- **Concepts explained:** the student's reasoning was checked: the provider sits at the root and
+  re-renders only when its own state changes, so the inline object was harmless in this placement; with
+  `useMemo` consumers re-render only when `theme` changes, and the provider stays safe if it is ever moved
+  under a re-rendering parent. Noted without rewriting the student's text: the third criterion (no
+  selective subscription in Context) is implied by "точечных перерисовок" rather than named.
+- **TODO:** Use the same words in `README.md` at the finale (Feature 6 allows README or CHANGELOG). Fix
+  formatting. Next decisions: cart persistence (Feature 7), testing strategy (Feature 8), E2E scope
+  (Feature 9). Still open: cart focus on open, dark-mode styles, the loading and error states, navigation
+  without a router.
+
+## 2026-12-27 — Order update: persistence → styles → tests
+
+- **Did:** The student set the next order of work. No code yet.
+- **Options considered:** Cart persistence, put up for decision: A. persistence middleware; B. a store
+  subscription; C. a custom hook writing to `localStorage`. Criteria given as questions: where the sync
+  logic lives and who knows about it; rehydration on load and what to do with corrupted or old data; what
+  exactly is saved (the open-window flag lives in the cart slice); how each option is tested; what
+  dependencies each brings. Reading pointed to: `docs/state-management.md` → _Redux Toolkit Path_.
+- **Decision & justification:** Order: first cart persistence, then styles, then tests. Student's words:
+  «Сначала я напишу сохранение в localStorage и добавлю стили. Стили добавлять как раз хотел после
+  добавления всего функционала. После буду писать тесты». The persistence approach itself is not chosen
+  yet — asked again with this entry.
+- **Concepts explained:** None in this step.
+- **TODO:** Choose the persistence approach (A / B / C) with a one-line reason; say whether the
+  open-window flag is saved and what happens on load with empty or corrupted storage.
