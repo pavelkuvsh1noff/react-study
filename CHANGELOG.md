@@ -362,3 +362,58 @@
 - **TODO:** Answer the findings. Cart flyout — before the code: a sketch (where it is rendered, how it
   opens and closes, what is inside) and how focus moves in and back out without direct DOM manipulation,
   which the task allows only for the theme attribute. Still open: navigation without a router.
+
+## 2026-12-27 — Cart flyout: first version
+
+- **Did:** Added `src/components/cart/cart.tsx` (+ `cart.css`) and rendered it in `App.tsx`; the header's
+  cart button now dispatches `openCart`. The cart is an overlay with a backdrop button and a
+  `<dialog aria-modal="true" aria-labelledby="cart-dialog-title">`: list of items (title, − / + quantity
+  buttons with descriptive names, line total, remove), empty state "Корзина пуста", "Очистить"
+  (`clearCart`), total from `selectTotalPrice`. Escape closes it through
+  `window.addEventListener('keydown')` in an effect. The sketch and focus questions asked before the code
+  were not answered — the code was written straight away. Coach checks: `pnpm build` green; `pnpm format`
+  fails on `cart.tsx` and `cart.css`; `pnpm lint` warns `max-lines-per-function` (`Cart` — 122 lines,
+  limit 50); `pnpm test` fails — no test files yet (deferred by the student).
+- **Options considered:** None presented — the cart follows the student's earlier decisions (flyout, open
+  flag in the cart slice, cart item as a product copy). After the code, three ways to handle Escape and
+  focus were put up against the task's rule on direct DOM access: A. keep as is and be ready to defend
+  `window.addEventListener`; B. no window listener — `onKeyDown` on the cart window plus moving focus into
+  it on open (e.g. `autoFocus`); C. the native modal `<dialog>` via `showModal()`. Criteria: how each
+  option fits the wording of Technical Requirements and Penalties in `docs/TASK.md`; what each gives for
+  focus inside the window, Escape, focus return and the background; how it is tested in jsdom (Feature 8)
+  and E2E (Feature 9); how much code is hand-written. Reading pointed to: `docs/TASK.md` → Technical
+  Requirements, Penalties; `/a11y-review` after the change.
+- **Decision & justification:** Not decided yet — asked on 2026-12-27 after the code.
+- **Concepts explained:** coach's browser inspection of the student's dev server (accessibility snapshot
+  only): the cart works — opens from the header, quantity buttons update the line total and the total
+  ($219.90 → $329.85), Escape and the ✕ button close it. Focus facts shown to the student: on open, focus
+  stays on the header button; Tab then moves to a product button behind the overlay; after closing with ✕
+  no element has focus; the backdrop is a focusable button. Also pointed out: the `<dialog>` is shown
+  without the `open` attribute only because CSS overrides `display`.
+- **TODO:** Choose and justify the focus / Escape approach; fix formatting; decide how to split `Cart`
+  (lint warning). Findings from the previous entry are still open: the hardcoded `aria-label` of the cart
+  button, the double request in development, the loading and error states' accessibility and copy,
+  navigation without a router.
+
+## 2026-12-27 — Cart: Escape without a window listener (variant B)
+
+- **Did:** Reworked the cart after the review: removed `window.addEventListener('keydown')`; Escape is now
+  handled by `onKeyDown` on the `<dialog>`, which now carries the `open` attribute. Formatting fixed by
+  the student (`pnpm format` green). Coach checks: `pnpm build` green; `pnpm lint` still warns
+  `max-lines-per-function` (`Cart` — 117 lines); `pnpm test` fails — no test files yet (deferred by the
+  student).
+- **Options considered:** A. keep as is; B. no window listener — `onKeyDown` on the cart window plus
+  moving focus into it on open; C. the native modal `<dialog>` via `showModal()`. Criteria: fit with the
+  wording of Technical Requirements and Penalties in `docs/TASK.md`; what each gives for focus inside the
+  window, Escape, focus return and the background; testing in jsdom and E2E; amount of hand-written code.
+- **Decision & justification:** B. Student's words: «решил переписать замечание по
+  window.addEventListener('keydown'). переписал во варианту B». The one-line reason was asked for and not
+  stated.
+- **Concepts explained:** `onKeyDown` on an element fires only when the key event starts inside that
+  element, so Escape now depends on where focus is. Coach's browser check (accessibility snapshot only):
+  right after opening the cart from the header, Escape does not close it — focus is still on the header
+  button; after a click inside the window, Escape closes it.
+- **TODO:** Finish variant B — move focus into the window when it opens (the second half of the option);
+  then think about focus after closing and about the focusable backdrop. Still open: splitting `Cart`
+  (lint warning); the hardcoded `aria-label` of the cart button; the double request in development; the
+  loading and error states; navigation without a router.

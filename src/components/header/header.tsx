@@ -1,8 +1,9 @@
-import { useAppSelector } from '../../store/hooks';
-import { selectIsCartOpen, selectTotalCount } from '../../store/slices/cartSlice';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import { openCart, selectIsCartOpen, selectTotalCount } from '../../store/slices/cartSlice';
 import './header.css';
 
 export function Header() {
+  const dispatch = useAppDispatch();
   const totalCount = useAppSelector(selectTotalCount);
   const isCartOpen = useAppSelector(selectIsCartOpen);
 
@@ -19,6 +20,7 @@ export function Header() {
             className="header__cart_button"
             aria-label="Открыть корзину, товаров: 1"
             aria-expanded={isCartOpen}
+            onClick={() => dispatch(openCart())}
           >
             Корзина: <strong>{totalCount}</strong> шт.
           </button>
