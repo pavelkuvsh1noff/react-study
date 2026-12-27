@@ -27,7 +27,7 @@ const cartSlice = createSlice({
     removeFromCart: (state, action: PayloadAction<number>) => {
       state.items = state.items.filter((item) => item.id !== action.payload);
     },
-    updateCart: (state, action: PayloadAction<{ id: number; quantity: number }>) => {
+    changeQuantity: (state, action: PayloadAction<{ id: number; quantity: number }>) => {
       const { id, quantity } = action.payload;
       if (quantity <= 0) {
         state.items = state.items.filter((item) => item.id !== id);
@@ -49,6 +49,9 @@ const cartSlice = createSlice({
     },
   },
 });
+
+export const { addToCart, removeFromCart, changeQuantity, clearCart, openCart, closeCart } =
+  cartSlice.actions;
 
 export const selectCartItems = (state: RootState) => state.cart.items;
 export const selectIsCartOpen = (state: RootState) => state.cart.isOpen;

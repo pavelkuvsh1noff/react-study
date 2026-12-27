@@ -332,3 +332,33 @@
   reader learns about loading and failure; after wiring, check in Redux DevTools and the Network tab how
   many requests leave on page load and why. Still unanswered: what gets a new object after `addToCart`
   (Feature 3); `clearCart` usage; the name `updateCart`; navigation without a router.
+
+## 2026-12-27 — Components connected to the store (except the cart)
+
+- **Did:** Connected `ProductList` to the store — reads `selectProducts`, `selectProductsStatus`,
+  `selectProductsError`; dispatches `fetchProducts(12)` from an effect when the status is `idle`; renders
+  three states (loading, error with a retry button, list). `MOCK_PRODUCTS` is no longer used by the list.
+  `ProductCard` stays presentational and gets an `onAdd` prop; `ProductList` passes
+  `(item) => dispatch(addToCart(item))`. `Header` reads `selectTotalCount` and `selectIsCartOpen`
+  (`aria-expanded`); the cart button has no handler yet — the cart comes next. Renamed the quantity
+  reducer `updateCart` → `changeQuantity`. Coach checks: `pnpm format`, `pnpm lint`, `pnpm build` green;
+  `pnpm test` fails — no test files yet (deferred by the student).
+- **Options considered:** No new options presented — the wiring follows the logged plan (`ProductList`
+  dispatches `fetchProducts` on mount). Before the code the student was asked what the user sees in the
+  loading and error states and how a screen reader learns about them.
+- **Decision & justification:** Student's answers to the cart-slice questions. After `addToCart`: «ветка
+  state products и все товары, которые не трогали останутся нетронутыми» — correct: the products branch
+  keeps its reference, so the list does not re-render. `clearCart`: «будет использоваться в компоненте
+  cart, который еще не делали мы». The name: «changeQuantity более точное имя чем updateCart» — renamed
+  in the code.
+- **Concepts explained:** coach's browser inspection of the student's dev server (accessibility snapshot
+  and network log only): 12 cards render; two identical requests to `/products?limit=12` leave on one page
+  load in development; after three "add to cart" clicks the header shows 3, while the button's accessible
+  name still says "товаров: 1". Findings left as questions: why the `idle` guard in the effect does not
+  stop the second request under StrictMode; the hardcoded `aria-label` against the dynamic visible count;
+  no status or alert roles on the loading and error headings; the raw error text ("404", "Failed to
+  fetch") shown to the user; the number 12 written twice; the missing favicon (console 404); mixed
+  interface languages.
+- **TODO:** Answer the findings. Cart flyout — before the code: a sketch (where it is rendered, how it
+  opens and closes, what is inside) and how focus moves in and back out without direct DOM manipulation,
+  which the task allows only for the theme attribute. Still open: navigation without a router.

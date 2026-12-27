@@ -3,9 +3,10 @@ import './productCard.css';
 
 interface ProductCardProps {
   product: Product;
+  onAdd: (product: Product) => void;
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({ product, onAdd }: ProductCardProps) {
   return (
     <article className="card">
       <div className="card__line">
@@ -21,6 +22,7 @@ export function ProductCard({ product }: ProductCardProps) {
           className="card__button"
           type="button"
           aria-label={`Добавить ${product.title} в корзину`}
+          onClick={() => onAdd(product)}
         >
           В корзину
         </button>
