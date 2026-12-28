@@ -155,3 +155,8 @@ headless, and configured with `--codegen none`.
 > It will **not write your E2E tests** — those are graded work. Playwright's test agents
 > (`npx playwright init-agents`: planner / generator / healer) are not allowed here, and the harness check
 > fails if their files appear.
+
+## Context-vs-store rationale
+
+Тему кладут в React Context, потому что она меняется редко и затрагивает весь интерфейс целиком, а корзину — в Redux store,
+так как она обновляется часто, требует сложной логики и точечных перерисовок отдельных компонентов.
