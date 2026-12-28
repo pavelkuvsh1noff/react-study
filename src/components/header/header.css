@@ -1,0 +1,39 @@
+.header {
+  width: 100%;
+  background-color: var(--bg-card);
+}
+
+.header__wrapper {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 20px;
+}
+
+.header__logo {
+  font-size: 20px;
+  color: var(--text-main);
+}
+
+.header__buttons {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.header__theme_button,
+.header__cart_button {
+  width: 110px;
+  height: 30px;
+  border-radius: 4px;
+  background-color: var(--accent);
+  color: var(--text-main);
+  transition: all 0.3s;
+  cursor: pointer;
+  &:hover {
+    background-color: var(--accent-hover);
+  }
+}

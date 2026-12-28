@@ -1,0 +1,122 @@
+.cart-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: flex-end;
+  z-index: 100;
+}
+
+.cart-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.cart {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 420px;
+  height: 100%;
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  border-left: 1px solid var(--border);
+  padding: 20px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow-y: auto;
+}
+
+.cart__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+}
+
+.cart__title {
+  margin: 0;
+  font-size: 20px;
+}
+
+.cart__empty {
+  color: var(--text-muted);
+  margin-top: 24px;
+}
+
+.cart__list {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+}
+
+.cart__item {
+  border-bottom: 1px solid var(--border);
+  padding: 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cart__item_title {
+  font-size: 14px;
+}
+
+.cart__item_controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cart__quantity {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.cart__footer {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cart__total {
+  font-size: 18px;
+  font-weight: bold;
+  color: var(--text-main);
+}
+
+.cart__clear_button {
+  width: 110px;
+  height: 30px;
+  border-radius: 4px;
+  background-color: var(--accent);
+  color: var(--text-main);
+  transition: all 0.3s;
+  cursor: pointer;
+  &:hover {
+    background-color: var(--accent-hover);
+  }
+}
+
+.cart__remove_button,
+.cart__qty_button,
+.cart__close_button {
+  background-color: transparent;
+  color: var(--text-main);
+  transition: all 0.3s;
+  cursor: pointer;
+  &:hover {
+    color: var(--text-muted);
+  }
+}

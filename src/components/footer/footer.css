@@ -1,0 +1,25 @@
+.footer {
+  width: 100%;
+  background-color: var(--bg-card);
+}
+
+.footer__wrapper {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+}
+
+.footer__text {
+  color: var(--text-main);
+}
+
+.footer__link {
+  color: var(--accent);
+  transition: all 0.3s;
+  cursor: pointer;
+  &:hover {
+    color: var(--accent-hover);
+  }
+}
