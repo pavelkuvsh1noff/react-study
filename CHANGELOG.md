@@ -677,3 +677,55 @@
 - **TODO:** Fix the formatting of the test. Answer the E2E questions — first of all what "navigation" is
   without a router. `e2e/example.spec.ts` still expects the placeholder heading and must be replaced;
   the first run needs `pnpm exec playwright install chromium`.
+
+## 2026-12-28 — E2E: first spec
+
+- **Did:** Replaced `e2e/example.spec.ts` with `e2e/shop.spec.ts`: one test — "completes purchase flow,
+  persists cart on reload, and toggles theme". It adds two products, checks the cart button's accessible
+  name "Open cart, items: 2", reloads and checks it again, opens the cart, checks the total, removes an
+  item, closes the cart with Escape, toggles the theme and checks `data-theme` on `<html>`. The product
+  request is stubbed with `page.route('**/products*')` and an inline fixture; locators are role-based and
+  written inline; isolation relies on Playwright's fresh context per test. Coach checks: `pnpm e2e` — one
+  of one passes against the built app (11.3 s); `pnpm format` fails on `e2e/shop.spec.ts`; `pnpm lint`
+  unchanged (warnings about function length only); `pnpm verify:harness` green.
+- **Options considered:** The E2E questions put up on 2026-12-28 — journeys (the four named in the task /
+  those plus reload and the empty cart / one long path), network (`page.route` vs the real API),
+  isolation (fresh context vs clearing `localStorage`), structure (page object vs inline locators), and
+  what "navigation" is without a router.
+- **Decision & justification:** As written in the code: the API is stubbed with `page.route`; one long
+  path; a fresh context per test; inline role-based locators. No reason was stated for any of them, and
+  the navigation question was not answered. Student's words: «добавил e2e тесты».
+- **Concepts explained:** the spec was compared with the journeys named in Feature 9 (add to cart,
+  change quantity, cart persists across navigation, theme toggle): add to cart and theme toggle are
+  covered; the quantity is not changed in E2E — an item is removed instead; "cart persists across
+  navigation" is not covered — reload is a different journey (Feature 7), and the app still has no
+  navigation. Questions left: why the spec focuses the close button itself before Escape, and what it
+  will not notice if the app stops moving focus; where else the page goes to the network (the fixture's
+  `image` values are real addresses); what the test name says when only the theme step fails.
+- **TODO:** Add the missing journeys — changing the quantity, and the cart persisting across navigation
+  (first decide what "navigation" is: views switched by state, a real link, or a router). Consider
+  asserting the focus instead of setting it. Fix the formatting. Then the finale: the rationale in
+  `README.md`, deployment, the PR into `state-management`.
+
+## 2026-12-28 — E2E: second version — quantity, navigation, reload
+
+- **Did:** Reworked `e2e/shop.spec.ts` into two tests. "adds items, changes quantity with + and -,
+  removes item, and toggles theme": adds two products, opens the cart, increases and decreases the
+  quantity and checks the total and the cart button's name, removes an item, closes with Escape, toggles
+  the theme. "persists cart across navigation and page reload": adds a product, leaves for
+  `about:blank`, returns with `goBack()`, checks the cart button's name, reloads, opens the cart and
+  checks the item and the total. Coach checks: `pnpm e2e` — 2 of 2 pass against the built app (7.5 s);
+  `pnpm format` still fails on `e2e/shop.spec.ts`; `pnpm lint` adds a `max-lines-per-function` warning
+  for the spec's `describe`.
+- **Options considered:** Same E2E questions as in "E2E: first spec", plus the journeys named in
+  Feature 9.
+- **Decision & justification:** As written in the code: "navigation" is leaving the page and coming
+  back through the browser history. No reason was stated. Student's words: «Подправил e2e тесты».
+- **Concepts explained:** against the Feature 9 list: add to cart, change quantity, theme toggle and
+  navigation are covered now, plus reload. Questions left: what the browser does on `goto('about:blank')`
+  and `goBack()` — a new document or a restore from the back-forward cache — and where the cart gets its
+  item after the return; the spec still focuses the close button itself before Escape; the fixture's
+  image URLs are real addresses.
+- **TODO:** Fix the formatting. Finale: deployment and the live link in the PR, the PR into
+  `state-management`, the reasons still owed to the log, the open review findings; `/defend` before the
+  PR.
