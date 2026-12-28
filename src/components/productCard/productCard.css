@@ -2,11 +2,44 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: space-between;
   max-width: 240px;
   width: 100%;
+  height: 390px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 10px;
+}
+
+.card__line {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
 }
 
 .card__image {
   width: 200px;
   height: 200px;
+}
+
+.card__text,
+.card__heading {
+  font-size: 16px;
+  text-align: center;
+  color: var(--text-main);
+}
+
+.card__button {
+  width: 110px;
+  height: 30px;
+  border-radius: 4px;
+  background-color: var(--accent);
+  color: var(--text-main);
+  transition: all 0.3s;
+  cursor: pointer;
+  &:hover {
+    background-color: var(--accent-hover);
+  }
 }

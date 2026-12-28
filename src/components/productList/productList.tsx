@@ -33,25 +33,27 @@ export function ProductList() {
   if (status === 'failed') {
     return (
       <section className="products">
-        <h2>Ошибка: {error}</h2>
+        <h2>Error: {error}</h2>
         <button type="button" onClick={() => dispatch(fetchProducts(12))}>
-          Повторить попытку
+          Try again
         </button>
       </section>
     );
   }
 
   return (
-    <section className="products" aria-label="Список товаров">
-      <h2>Products for sale</h2>
-      <div className="products__list">
-        {products.map((product) => (
-          <ProductCard
-            key={product.id}
-            product={product}
-            onAdd={(item) => dispatch(addToCart(item))}
-          />
-        ))}
+    <section className="products" aria-label="Product list">
+      <div className="products__wrapper">
+        <h2 className="products__heading">Products for sale</h2>
+        <div className="products__list">
+          {products.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              onAdd={(item) => dispatch(addToCart(item))}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );

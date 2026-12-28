@@ -507,3 +507,51 @@
 - **Concepts explained:** None in this step.
 - **TODO:** Choose the persistence approach (A / B / C) with a one-line reason; say whether the
   open-window flag is saved and what happens on load with empty or corrupted storage.
+
+## 2026-12-28 — Cart persistence: store subscription (variant B); styles and texts
+
+- **Did:** Added cart persistence in `src/store/index.ts`: `loadCartFromStorage()` feeds
+  `preloadedState.cart.items` (empty on missing, non-array or invalid JSON, with a warning in the
+  console); a `store.subscribe` writes `cart.items` to `localStorage` under `mini-shop-cart` only when
+  the items array reference changes; the open flag is not saved. Also restyled the components with the
+  CSS variables for both themes and moved some blocks; part of the visible texts moved to English. Coach
+  checks: `pnpm format` green; `pnpm build` green; `pnpm lint` still warns `max-lines-per-function`
+  (`Cart` — 117 lines); `pnpm test` fails — no test files yet (deferred by the student).
+- **Options considered:** A. persistence middleware; B. a store subscription; C. a custom hook writing to
+  `localStorage`. Criteria: where the sync logic lives and who knows about it; rehydration on load and
+  what to do with corrupted or old data; what exactly is saved; how each option is tested; what
+  dependencies each brings. Reading pointed to: `docs/state-management.md` → _Redux Toolkit Path_.
+- **Decision & justification:** B — a store subscription. Student's words: «Выбрал вариант В для
+  реализации. Вариант С не выбрал чтобы логика сохранения в localStorage не была в компоненте и чтобы
+  компонент отвечал только за отображение на странице. Вариант А не выбрал из-за того что мое
+  приложение не такое сложное чтобы выбрать этот вариант. Если бы приложение было довольно большим и с
+  большой логикой то выбрал бы вариант А. Флаг открытия в localStorage не сохраняется. Если localStorage
+  битые данные или пусто то приложение загружается с пустой корзиной».
+- **Concepts explained:** coach's browser checks of the student's dev server: the cart survives a reload
+  (3 items before and after); only `items` are stored; invalid JSON gives an empty cart and a warning in
+  the console. A gap shown to the student: an array of a wrong shape, e.g. `[{"id":1}]`, passes the
+  `Array.isArray` check — the cart renders buttons named "… undefined", line totals `$NaN` and
+  "Total: $NaN", with a React "Received NaN" error in the console. Theme: measured contrast — text is
+  15–17:1 in both themes, but button labels on the accent background are 3.58:1 in light and 2.77:1 in
+  dark, and footer links are 4.31:1 in light (WCAG AA asks 4.5:1 for normal text). Texts: Russian strings
+  remain — all `aria-label`s, "Корзина пуста", "шт.", "Ошибка:", "Повторить попытку".
+- **TODO:** Decide how to treat stored items of a wrong shape (validate, filter, or accept) — a test case
+  for the testing step. Decide on button and link contrast. Finish the translation or keep two languages
+  on purpose. Still open: cart focus on open, the loading and error states, `Cart` length, navigation
+  without a router. Next by the student's order: styles, then tests.
+
+## 2026-12-28 — UI texts: all in English
+
+- **Did:** Translated the strings that were left — all `aria-label`s, the empty-cart text, the cart
+  counter, the error heading and the retry button — so every visible and accessible name is in English;
+  no Cyrillic left in `src`. Coach checks: `pnpm format` and `pnpm build` green; `pnpm lint` still warns
+  `max-lines-per-function` (`Cart`); `pnpm test` fails — no test files yet (deferred by the student).
+- **Options considered:** None presented — a follow-up on the review finding (Russian strings left after
+  the first pass). The student was asked to pick one language and keep to it, because E2E locators rely
+  on accessible names.
+- **Decision & justification:** One language for the interface and its accessible names — English.
+  Student's words: «перевел на английский язык все элементы».
+- **Concepts explained:** accessible names as the contract between the UI and E2E locators.
+- **TODO:** Use these names in the E2E specs. Still open: stored items of a wrong shape, button and link
+  contrast, cart focus on open, the loading and error states, `Cart` length, navigation without a router.
+  Next by the student's order: tests — the testing-strategy decision was put up with this entry.

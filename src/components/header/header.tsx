@@ -17,7 +17,7 @@ export function Header() {
           <button
             type="button"
             className="header__theme_button"
-            aria-label="Переключить тему"
+            aria-label="Toggle theme"
             onClick={toggleTheme}
           >
             <span aria-hidden="true">{theme === 'light' ? '🌙' : '☀️'}</span>{' '}
@@ -26,11 +26,11 @@ export function Header() {
           <button
             type="button"
             className="header__cart_button"
-            aria-label={`Открыть корзину, товаров: ${totalCount}`}
+            aria-label={`Open cart, items: ${totalCount}`}
             aria-expanded={isCartOpen}
             onClick={() => dispatch(openCart())}
           >
-            Корзина: <strong>{totalCount}</strong> шт.
+            Cart: <strong>{totalCount}</strong>
           </button>
         </div>
       </div>

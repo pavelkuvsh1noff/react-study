@@ -11,9 +11,9 @@ export function ProductCard({ product, onAdd }: ProductCardProps) {
     <article className="card">
       <div className="card__line">
         <img className="card__image" src={product.image} alt={product.title} />
-        <span className="card__text">
+        <p className="card__text card__text-category">
           {product.category} • ★ {product.rating.rate} ({product.rating.count})
-        </span>
+        </p>
         <h3 className="card__heading">{product.title}</h3>
       </div>
       <div className="card__line">
@@ -21,10 +21,10 @@ export function ProductCard({ product, onAdd }: ProductCardProps) {
         <button
           className="card__button"
           type="button"
-          aria-label={`Добавить ${product.title} в корзину`}
+          aria-label={`Add ${product.title} to cart`}
           onClick={() => onAdd(product)}
         >
-          В корзину
+          Add to cart
         </button>
       </div>
     </article>

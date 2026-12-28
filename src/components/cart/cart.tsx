@@ -30,7 +30,7 @@ export function Cart() {
       <button
         type="button"
         className="cart-backdrop"
-        aria-label="Закрыть корзину по клику на фон"
+        aria-label="Close cart on backdrop click"
         onClick={() => dispatch(closeCart())}
       />
       <dialog
@@ -43,12 +43,12 @@ export function Cart() {
         <div className="cart__top">
           <div className="cart__header">
             <h2 id="cart-dialog-title" className="cart__title">
-              Корзина
+              Cart
             </h2>
             <button
               type="button"
               className="cart__close_button"
-              aria-label="Закрыть корзину"
+              aria-label="Close cart"
               onClick={() => dispatch(closeCart())}
             >
               ✕
@@ -56,7 +56,7 @@ export function Cart() {
           </div>
 
           {items.length === 0 ? (
-            <p className="cart__empty">Корзина пуста</p>
+            <p className="cart__empty">Your cart is empty</p>
           ) : (
             <ul className="cart__list">
               {items.map((item) => (
@@ -67,7 +67,7 @@ export function Cart() {
                       <button
                         type="button"
                         className="cart__qty_button"
-                        aria-label={`Уменьшить количество ${item.title}`}
+                        aria-label={`Decrease quantity of ${item.title}`}
                         onClick={() =>
                           dispatch(
                             changeQuantity({
@@ -83,7 +83,7 @@ export function Cart() {
                       <button
                         type="button"
                         className="cart__qty_button"
-                        aria-label={`Увеличить количество ${item.title}`}
+                        aria-label={`Increase quantity of ${item.title}`}
                         onClick={() =>
                           dispatch(
                             changeQuantity({
@@ -100,7 +100,7 @@ export function Cart() {
                     <button
                       type="button"
                       className="cart__remove_button"
-                      aria-label={`Удалить ${item.title} из корзины`}
+                      aria-label={`Remove ${item.title} from cart`}
                       onClick={() => dispatch(removeFromCart(item.id))}
                     >
                       ✕
@@ -119,9 +119,9 @@ export function Cart() {
               className="cart__clear_button"
               onClick={() => dispatch(clearCart())}
             >
-              Очистить
+              Clear
             </button>
-            <div className="cart__total">Итого: ${totalPrice.toFixed(2)}</div>
+            <div className="cart__total">Total: ${totalPrice.toFixed(2)}</div>
           </div>
         )}
       </dialog>
