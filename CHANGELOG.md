@@ -555,3 +555,125 @@
 - **TODO:** Use these names in the E2E specs. Still open: stored items of a wrong shape, button and link
   contrast, cart focus on open, the loading and error states, `Cart` length, navigation without a router.
   Next by the student's order: tests — the testing-strategy decision was put up with this entry.
+
+## 2026-12-28 — Testing strategy (Feature 8)
+
+- **Did:** Decided how to test, before the first tests are written. No test code yet.
+- **Options considered:** Store — A. directly: reducers as pure functions with a given action, selectors
+  with a given state; B. through components: render inside `<Provider>` with a test store, click, check
+  the DOM. FakeStore API — A. stub `fetch` (`vi.stubGlobal` / `vi.spyOn`); B. mock the `productsApi`
+  module (`vi.mock`); C. MSW as an extra dependency. Theme context — A. through a component inside
+  `<ThemeProvider>`; B. the `useTheme` hook alone with `renderHook`; C. both. Criteria given as
+  questions: what a failing test says about where the bug is; how Feature 3 is proven; how much code one
+  test needs; how close the test stays to the real network boundary; what stays covered; how much setup
+  is needed; what the context test proves; whether the "hook without provider" branch gets covered.
+  Reading pointed to: `docs/README.md` → Vitest, React Testing Library. Also asked: how to get a clean
+  store and a clean `localStorage` between tests, since the store is a module singleton that writes to
+  storage.
+- **Decision & justification:** Store — both ways. Student's words: «store лучше тестировать обоими
+  способами: клики на стороне компонента, а логику в самом store». Theme context — both. Student's
+  words: «theme context тестировать лучше обоими способами: логику в отдело, а клики по кнопке в
+  компоненте». FakeStore API — «лучше тестировать с помощью моковых данных»: the mechanism (stubbed
+  `fetch`, mocked module or MSW) was not named — asked again; no reason was given for any of the three
+  choices.
+- **Concepts explained:** each level tests its own thing — store logic against pure functions, user
+  behaviour against rendered components; accessible names as the contract with the tests; test-case
+  candidates collected from the reviews.
+- **TODO:** Name the API mocking mechanism. Say how the store and `localStorage` are reset between
+  tests. Write the tests in slices: store logic directly → products slice with the mocked API →
+  components → theme context; reach the coverage bar, after which a push passes the hook again.
+
+## 2026-12-28 — Unit tests: cart slice, products slice, API
+
+- **Did:** Wrote `src/store/slices/cartSlice.test.ts` (7 tests: initial state, add, increment an existing
+  item, change quantity and removal at zero, remove by id and clear, open and close, totals),
+  `src/store/slices/productSlice.test.ts` (3 tests: pending, fulfilled, rejected — a fresh
+  `configureStore` per test, `getProducts` replaced with `vi.spyOn`) and `src/api/productsApi.test.ts`
+  (3 tests: the URL without and with `limit`, throwing on a non-OK response — `fetch` replaced with
+  `vi.spyOn(globalThis, 'fetch')`). `MOCK_PRODUCTS` from `src/mocks/shopMocks.ts` is the fixture. Coach
+  checks: `pnpm test` — 13 of 13 pass; `pnpm coverage` passes the thresholds (statements 91.07, branches
+  83.33, functions 80, lines 100); `pnpm build` green; `pnpm format` fails on the three test files;
+  `pnpm lint` warns `require-await` twice in `productsApi.test.ts` and `max-lines-per-function` in
+  `cartSlice.test.ts` and `Cart`.
+- **Options considered:** Follows "Testing strategy (Feature 8)". The two questions left open there were
+  answered in the code: the API call is replaced at two levels — `fetch` in the API test, the
+  `getProducts` export in the slice test; a clean store comes from a new `configureStore` in each test.
+- **Decision & justification:** No new decision — the first slice of the logged testing strategy.
+  Student's words: «Написал тесты для двух слайсов и апи. Дальше не шел».
+- **Concepts explained:** what the coverage number covers: in this setup the report includes only the
+  files loaded during the test run — `cartSlice.ts`, `productsSlice.ts`, `productsApi.ts`,
+  `shopMocks.ts`. The components, `ThemeContext.tsx`, `store/hooks.ts` and `store/index.ts`
+  (persistence) are neither tested nor counted. Review findings left as questions: no test proves that
+  a reducer leaves the previous state untouched; uncovered branches — `changeQuantity` for an id that
+  is not in the cart, and the fallback message when a rejection carries no message; `getProducts(0)`
+  and a rejected `fetch` are not tested; some tests check two behaviours under one name; the test file
+  name `productSlice.test.ts` against the source `productsSlice.ts`.
+- **TODO:** Fix formatting; decide on the lint warnings in the tests; decide whether untested files
+  should count in the coverage report. Next slices: components (`Header`, `ProductCard`, `Cart`,
+  `ProductList` with its three states) inside `<Provider>` and `<ThemeProvider>`, the Feature 3 test,
+  the theme context, the persistence in `store/index.ts`. Still open from earlier: stored items of a
+  wrong shape, button contrast, cart focus on open, `Cart` length, navigation without a router.
+
+## 2026-12-28 — Unit tests: components, theme context, persistence; focus moved into the cart
+
+- **Did:** Added `cart.test.tsx` (5 tests), `header.test.tsx` (1), `productList.test.tsx` (3: loading
+  then cards, add to cart, error and retry), `footer.test.tsx` (1), `ThemeContext.test.tsx` (3: the hook
+  alone with `renderHook`, throws outside the provider, the header button and the `data-theme`
+  attribute) and `store/index.test.ts` (3: saves items only, restores with the window closed, corrupted
+  JSON gives an empty cart — `vi.resetModules()` and `localStorage.clear()` before each test). Components
+  are rendered inside `<Provider>` with a fresh `configureStore` per test, and inside `<ThemeProvider>`
+  where it is needed. Added `coverage.include: ['src/**/*.{ts,tsx}']` to `vite.config.ts`, so untested
+  files count in the report. Cart: on open, focus moves to the close button through a ref and an
+  effect. Coach checks: `pnpm test` — 29 of 29 pass; `pnpm coverage` — statements 98.52, branches 88.63,
+  functions 98.14, lines 98.34, thresholds pass; `pnpm format` and `pnpm build` green; `pnpm lint` warns
+  `max-lines-per-function` in four `describe` callbacks and in `Cart` (125 lines). Tests exist now, so
+  the pre-push hook can pass again.
+- **Options considered:** Follows "Testing strategy (Feature 8)". Questions left open there were
+  answered in the code: untested files now count in the coverage report; a clean store and storage come
+  from a fresh `configureStore` per render and, for the real store, from `vi.resetModules()` with
+  `localStorage.clear()`.
+- **Decision & justification:** No new decision beyond the logged strategy; the choices made in the code
+  are listed above. Student's words: «Добавил тесты компонентов и подправил фокус в нопке закрытия
+  корзины».
+- **Concepts explained:** coach's browser check of the student's dev server: Escape now closes the cart
+  right after opening — focus lands on the close button; after closing with ✕ no element has focus, as
+  before. Findings left as questions: the Feature 3 test (the list does not re-render when an item is
+  added) is still not written, although the student chose to prove it with a test; no test asserts the
+  focus move; `App.tsx` is in the report at 0%; uncovered branches — `cart.tsx:30`,
+  `ThemeContext.tsx:28`, `store/index.ts:42`, `cartSlice.ts:36`, `productsSlice.ts:38`; stored items of
+  a wrong shape are still not tested; several tests check three behaviours under one name; the
+  imperative `focus()` touches the same task rule for which the window listener was removed.
+- **TODO:** Write the Feature 3 test. Decide on the focus call against the task's rule on direct DOM
+  access, and on focus after closing. Cover `App.tsx` and the open branches; add the wrong-shape
+  storage test. Decide on the lint warnings in the tests. Next decision: E2E scope and structure
+  (Feature 9). Still open: button contrast, the loading and error states, `Cart` length, navigation
+  without a router.
+
+## 2026-12-28 — Feature 3 proven with a test; E2E decision put up
+
+- **Did:** Added the test "does not re-render product list when adding an item to cart" to
+  `productList.test.tsx`: `ProductCard` is wrapped in `vi.spyOn`, the number of calls is taken after the
+  list has loaded and asserted to equal the number of mock products, then "Add … to cart" is clicked —
+  the cart gets one item and the call count stays the same. Coach checks: `pnpm test` — 30 of 30 pass;
+  `pnpm coverage` unchanged (statements 98.52, thresholds pass); `pnpm build` green; `pnpm format`
+  fails on `productList.test.tsx` (indentation of the new test); `pnpm lint` adds `require-unicode-regexp`
+  for the new regular expression.
+- **Options considered:** E2E scope and structure (Feature 9), put up for decision. Journeys — A. the
+  four named in the task (add to cart, change quantity, cart persists across navigation, theme toggle);
+  B. those plus reload persistence and the empty cart; C. one long end-to-end user path. Network — stub
+  FakeStore API with `page.route` vs the real API. Isolation — Playwright's fresh context per test vs
+  clearing `localStorage` explicitly. Structure — a page-object helper vs inline role-based locators.
+  Criteria: what each spec proves; what a failure tells; runtime and CI reliability; determinism of the
+  data; how many specs share locators. Reading pointed to: `docs/README.md` → Playwright, Mock APIs.
+  The question open since 2026-12-26 was raised again as the blocker: what "navigation" is in an app
+  without a router, since the task names the journey "cart persists across navigation"
+  (Features 4 and 9) — A. views switched by state; B. a real link, which is a full reload; C. a router
+  after all.
+- **Decision & justification:** Feature 3 check — implemented as decided on 2026-12-27 (a test).
+  Student's words: «дописал тест по фиче 3». E2E decisions — not made yet.
+- **Concepts explained:** the test counts `ProductCard` calls as a proxy for list renders; left as a
+  question: when the two numbers could diverge (a memoized card). Still open from the previous entry: a
+  test for the focus move, `App.tsx` at 0%, the uncovered branches, stored items of a wrong shape.
+- **TODO:** Fix the formatting of the test. Answer the E2E questions — first of all what "navigation" is
+  without a router. `e2e/example.spec.ts` still expects the placeholder heading and must be replaced;
+  the first run needs `pnpm exec playwright install chromium`.
